@@ -1,0 +1,30 @@
+# Secrets: never commit. Real sandbox credentials live only in .env.
+.env
+.env.*
+!.env.example
+*.token
+.tokens/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Run outputs (eval transcripts can be large; commit curated excerpts only)
+runs/
+audit/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
