@@ -27,7 +27,7 @@ A `needs_review` item **still carries its best category and allowable flag**. Gr
 - **Totals are computed in code, in pence,** from the labels. Never by a model.
 - **Cash basis:** an item counts in the quarter it was paid or received, using the bank-line date.
 - **Simplified expenses are not in the totals.** A mileage or use-of-home flat-rate claim comes from a log, not a bank line, so the benchmark's totals cover bank-feed items only. For the photographer, who uses mileage, the real return would also include the mileage claim.
-- **Needs-review items are excluded from the totals** until a human resolves them. The benchmark records what each item resolves to, so "after review" totals can be graded as well.
+- **Needs-review items are excluded from the totals.** Their correct amount depends on a fact the bank line lacks, such as the business share of a phone bill. v1 doesn't record review outcomes, so it has no "after review" totals; adding simulated reviewer answers is a later design step.
 
 ## 3. Expense categories (the 15 API fields)
 

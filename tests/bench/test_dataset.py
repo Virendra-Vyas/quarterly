@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+import soletraderbench.generate as generate_module
 from soletraderbench.generate import (
     QUARTER_ENDS,
     YEAR_END,
@@ -250,8 +251,31 @@ def test_totals_are_cumulative_and_exclude_review_items() -> None:
     }
     second = totals(recs, QUARTER_ENDS[1])
     assert second["periodIncome"] == {"turnover": Decimal("1250")}  # year to date
-    after = totals(recs, QUARTER_ENDS[1], include_review=True)
-    assert after["periodExpenses"]["adminCosts"] == Decimal("40")
+
+
+def test_monthly_templates_have_twelve_payments(records: list[LabelledTransaction]) -> None:
+    for persona in PERSONAS:
+        for template in (t for t in persona.templates if t.monthly_day is not None):
+            hits = [
+                r
+                for r in records
+                if r.transaction.persona == persona.id
+                and r.transaction.description in template.narratives
+                and "duplicate" not in r.label.tags
+            ]
+            assert len(hits) == 12, f"{persona.id}: {template.narratives[0]}"
+
+
+def test_missing_labelling_file_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def missing() -> bytes:
+        raise FileNotFoundError("LABELLING.md")
+
+    monkeypatch.setattr(generate_module, "labelling_bytes", missing)
+    with pytest.raises(FileNotFoundError):
+        write_dataset(2026, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
 
 
 def test_write_dataset_is_reproducible(tmp_path: Path) -> None:

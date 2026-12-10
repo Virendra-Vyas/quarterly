@@ -16,6 +16,7 @@ import random
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
+from importlib import resources
 from pathlib import Path
 
 from soletraderbench.personas import PERSONAS, Persona, Template
@@ -33,7 +34,17 @@ YEAR_START = date(2026, 4, 6)
 YEAR_END = date(2027, 4, 5)
 # From 2026-27 every quarterly update is cumulative from 6 April (HMRC_API_NOTES.md).
 QUARTER_ENDS = (date(2026, 7, 5), date(2026, 10, 5), date(2027, 1, 5), date(2027, 4, 5))
-LABELLING_FILE = Path(__file__).resolve().parents[2] / "bench" / "LABELLING.md"
+# In a source checkout the rules live in bench/; an installed wheel carries a copy
+# inside the package (see [tool.hatch.build.targets.wheel.force-include]).
+REPO_LABELLING_FILE = Path(__file__).resolve().parents[2] / "bench" / "LABELLING.md"
+
+
+def labelling_bytes() -> bytes:
+    """The LABELLING.md this dataset is built against, for the manifest hash."""
+    packaged = resources.files("soletraderbench") / "LABELLING.md"
+    if packaged.is_file():
+        return packaged.read_bytes()
+    return REPO_LABELLING_FILE.read_bytes()
 
 
 def _pence(pounds: str) -> int:
@@ -42,13 +53,11 @@ def _pence(pounds: str) -> int:
 
 def _dates(rng: random.Random, template: Template) -> list[date]:
     if template.monthly_day is not None:
-        first = date(2026, 4, template.monthly_day)
-        months = [
-            (first.year + (first.month - 1 + i) // 12, (first.month - 1 + i) % 12 + 1)
-            for i in range(12)
-        ]
+        # The tax year runs 6 April to 5 April, so it touches 13 calendar months. A payment
+        # on the 1st-5th falls in April 2027 rather than April 2026; either way it's 12.
+        months = [(2026 + (3 + i) // 12, (3 + i) % 12 + 1) for i in range(13)]
         days = [date(y, m, template.monthly_day) for y, m in months]
-        return [d for d in days if YEAR_START <= d <= YEAR_END] or [YEAR_START]
+        return [d for d in days if YEAR_START <= d <= YEAR_END]
     span = (YEAR_END - YEAR_START).days
     return [YEAR_START + timedelta(days=rng.randint(0, span)) for _ in range(template.count)]
 
@@ -111,13 +120,12 @@ def generate(seed: int) -> list[LabelledTransaction]:
 # --- Ground-truth totals ---------------------------------------------------
 
 
-def totals(
-    records: list[LabelledTransaction], as_of: date, *, include_review: bool = False
-) -> dict[str, dict[str, Decimal]]:
+def totals(records: list[LabelledTransaction], as_of: date) -> dict[str, dict[str, Decimal]]:
     """Year-to-date totals in the shape of the cumulative quarterly update.
 
-    Computed in integer pence. Needs-review items are left out unless
-    ``include_review`` is set (the "after human review" view, LABELLING.md section 2).
+    Computed in integer pence. Needs-review items are left out: their correct amount
+    depends on a fact (e.g. the business share) the dataset doesn't record yet, so
+    there is no "after review" view in v1 (LABELLING.md section 2).
     A disallowable expense counts in its category *and* its ``...Disallowable`` field.
     """
     income: dict[str, int] = defaultdict(int)
@@ -125,7 +133,7 @@ def totals(
     disallowable: dict[str, int] = defaultdict(int)
     for record in records:
         txn, label = record.transaction, record.label
-        if txn.date > as_of or (label.needs_review and not include_review):
+        if txn.date > as_of or label.needs_review:
             continue
         pence = int(txn.amount * 100)
         if isinstance(label.category, IncomeCategory):
@@ -148,7 +156,7 @@ def totals(
 
 
 def quarterly_totals(
-    records: list[LabelledTransaction], persona_id: str, *, include_review: bool = False
+    records: list[LabelledTransaction], persona_id: str
 ) -> list[dict[str, object]]:
     mine = [r for r in records if r.transaction.persona == persona_id]
     return [
@@ -157,7 +165,7 @@ def quarterly_totals(
                 "periodStartDate": YEAR_START.isoformat(),
                 "periodEndDate": end.isoformat(),
             },
-            **totals(mine, end, include_review=include_review),
+            **totals(mine, end),
         }
         for end in QUARTER_ENDS
     ]
@@ -168,6 +176,8 @@ def quarterly_totals(
 
 def write_dataset(seed: int, out: Path) -> dict[str, object]:
     records = generate(seed)
+    # Read everything that can fail before writing anything, so a failure leaves no partial set.
+    labelling_sha256 = hashlib.sha256(labelling_bytes()).hexdigest()
     out.mkdir(parents=True, exist_ok=True)
 
     # What the agent sees (no labels) and the hidden ground truth, as separate files.
@@ -184,13 +194,7 @@ def write_dataset(seed: int, out: Path) -> dict[str, object]:
         encoding="utf-8",
         newline="\n",
     )
-    truth = {
-        p.id: {
-            "before_review": quarterly_totals(records, p.id),
-            "after_review": quarterly_totals(records, p.id, include_review=True),
-        }
-        for p in PERSONAS
-    }
+    truth = {p.id: quarterly_totals(records, p.id) for p in PERSONAS}
     (out / "totals.json").write_text(
         json.dumps(truth, indent=2, default=str) + "\n", encoding="utf-8", newline="\n"
     )
@@ -201,7 +205,7 @@ def write_dataset(seed: int, out: Path) -> dict[str, object]:
         "tax_year": TAX_YEAR,
         "records": len(records),
         "personas": [p.id for p in PERSONAS],
-        "labelling_sha256": hashlib.sha256(LABELLING_FILE.read_bytes()).hexdigest(),
+        "labelling_sha256": labelling_sha256,
         "notice": "Synthetic data only. Not tax advice.",
     }
     (out / "manifest.json").write_text(

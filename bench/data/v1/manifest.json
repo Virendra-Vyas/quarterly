@@ -3,7 +3,7 @@
   "version": "v1",
   "seed": 2026,
   "tax_year": "2026-27",
-  "records": 500,
+  "records": 504,
   "personas": [
     "plumber",
     "electrician",
@@ -14,6 +14,6 @@
     "hairdresser",
     "trainer"
   ],
-  "labelling_sha256": "fcffcd25616307caa3a3079daaee57007e4b2293554baacd858c63c86463525a",
+  "labelling_sha256": "37f8828c9b374db67d2c076dc4739a172e317d5f7782446cf1ff10a530da36ed",
   "notice": "Synthetic data only. Not tax advice."
 }
