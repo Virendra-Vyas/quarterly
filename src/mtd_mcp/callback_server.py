@@ -22,49 +22,80 @@ class CallbackError(Exception):
     pass
 
 
-def wait_for_code(redirect_uri: str, expected_state: str, *, timeout_seconds: float = 300) -> str:
-    target = urlparse(redirect_uri)
-    if target.hostname not in LOCAL_HOSTS or target.port is None:
-        raise CallbackError(f"redirect_uri must be http://localhost:<port>/...; got {redirect_uri}")
+class CallbackListener:
+    """Binds the loopback socket in ``__init__``, then waits for one redirect.
 
-    outcome: dict[str, str] = {}
+    Binding up front is the point: the caller creates the listener *before*
+    opening the browser, so a fast redirect (an already signed-in session) or a
+    browser launcher that blocks can never reach a port nobody is listening on.
 
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            url = urlparse(self.path)
-            if url.path != target.path:
-                self.send_error(404)
-                return
-            params = {k: v[0] for k, v in parse_qs(url.query).items()}
-            if "error" in params:
-                outcome["error"] = params.get("error_description", params["error"])
-            elif not secrets.compare_digest(params.get("state", ""), expected_state):
-                outcome["error"] = "state mismatch (possible forged redirect); not using this code"
-            elif "code" not in params:
-                outcome["error"] = "no code in redirect"
-            else:
-                outcome["code"] = params["code"]
-            ok = "code" in outcome
-            self.send_response(200 if ok else 400)
-            self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.end_headers()
-            message = (
-                "Signed in. You can close this tab." if ok else "Sign-in failed: see terminal."
+    Use as a context manager so the socket is always closed.
+    """
+
+    def __init__(self, redirect_uri: str, expected_state: str) -> None:
+        target = urlparse(redirect_uri)
+        if target.hostname not in LOCAL_HOSTS or target.port is None:
+            raise CallbackError(
+                f"redirect_uri must be http://localhost:<port>/...; got {redirect_uri}"
             )
-            self.wfile.write(message.encode())
+        self._outcome: dict[str, str] = {}
+        outcome = self._outcome  # captured by the handler class below
 
-        def log_message(self, format: str, *args: object) -> None:
-            pass  # the default logs the URL, which contains the one-time code
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                url = urlparse(self.path)
+                if url.path != target.path:
+                    self.send_error(404)
+                    return
+                params = {k: v[0] for k, v in parse_qs(url.query).items()}
+                if "error" in params:
+                    outcome["error"] = params.get("error_description", params["error"])
+                elif not secrets.compare_digest(params.get("state", ""), expected_state):
+                    outcome["error"] = (
+                        "state mismatch (possible forged redirect); not using this code"
+                    )
+                elif "code" not in params:
+                    outcome["error"] = "no code in redirect"
+                else:
+                    outcome["code"] = params["code"]
+                ok = "code" in outcome
+                self.send_response(200 if ok else 400)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                message = (
+                    "Signed in. You can close this tab." if ok else "Sign-in failed: see terminal."
+                )
+                self.wfile.write(message.encode())
 
-    deadline = time.monotonic() + timeout_seconds
-    # Bind to loopback only, never 0.0.0.0: nothing else on the network may call this.
-    with HTTPServer(("127.0.0.1", target.port), Handler) as server:
-        server.timeout = 1.0  # handle_request() returns every second so we can check the deadline
-        while not outcome:
+            def log_message(self, format: str, *args: object) -> None:
+                pass  # the default logs the URL, which contains the one-time code
+
+        # Bind to loopback only, never 0.0.0.0: nothing else on the network may call this.
+        # HTTPServer binds and listens here, in the constructor.
+        self._server = HTTPServer(("127.0.0.1", target.port), Handler)
+        self._server.timeout = 1.0  # handle_request() returns each second to check the deadline
+
+    def wait_for_code(self, *, timeout_seconds: float = 300) -> str:
+        deadline = time.monotonic() + timeout_seconds
+        while not self._outcome:
             if time.monotonic() > deadline:
                 raise CallbackError("Timed out waiting for the HMRC sign-in redirect")
-            server.handle_request()
+            self._server.handle_request()
+        if "error" in self._outcome:
+            raise CallbackError(self._outcome["error"])
+        return self._outcome["code"]
 
-    if "error" in outcome:
-        raise CallbackError(outcome["error"])
-    return outcome["code"]
+    def close(self) -> None:
+        self._server.server_close()
+
+    def __enter__(self) -> CallbackListener:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+
+def wait_for_code(redirect_uri: str, expected_state: str, *, timeout_seconds: float = 300) -> str:
+    """Convenience wrapper: bind, wait for one redirect, close."""
+    with CallbackListener(redirect_uri, expected_state) as listener:
+        return listener.wait_for_code(timeout_seconds=timeout_seconds)

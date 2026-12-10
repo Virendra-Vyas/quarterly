@@ -71,3 +71,33 @@ def test_expires_within() -> None:
     t = tokens()
     assert t.expires_within(timedelta(minutes=5), now=t.expires_at - timedelta(minutes=4))
     assert not t.expires_within(timedelta(minutes=5), now=t.expires_at - timedelta(minutes=6))
+
+
+def test_failed_write_keeps_the_previous_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = EncryptedStore(tmp_path, SecretStr(new_key()))
+    store.save("t", tokens())  # the existing, valid token pair
+
+    def crash(*_args: object) -> None:
+        raise OSError("simulated crash during replace")
+
+    monkeypatch.setattr("mtd_mcp.token_store.os.replace", crash)
+    newer = tokens().model_copy(update={"refresh_token": SecretStr("refresh-NEW")})
+    with pytest.raises(OSError, match="simulated crash"):
+        store.save("t", newer)
+
+    loaded = store.load("t", TokenSet)
+    assert loaded is not None
+    assert loaded.refresh_token.get_secret_value() == "refresh-456"  # old pair intact
+    assert [p.name for p in tmp_path.iterdir()] == ["t.enc"]  # no temp file left
+
+
+def test_save_overwrites_existing_file(tmp_path: Path) -> None:
+    store = EncryptedStore(tmp_path, SecretStr(new_key()))
+    store.save("t", tokens())
+    store.save("t", tokens().model_copy(update={"refresh_token": SecretStr("refresh-NEW")}))
+
+    loaded = store.load("t", TokenSet)
+    assert loaded is not None
+    assert loaded.refresh_token.get_secret_value() == "refresh-NEW"

@@ -9,6 +9,8 @@ Generate a key with:  uv run quarterly-auth new-key
 
 from __future__ import annotations
 
+import os
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -62,7 +64,7 @@ class EncryptedStore:
         self._dir.mkdir(parents=True, exist_ok=True)
         # Secrets are revealed only here, and only inside the encrypted blob.
         plaintext = model.model_dump_json(context={"reveal_secrets": True})
-        self._path(name).write_bytes(self._fernet.encrypt(plaintext.encode()))
+        _atomic_write(self._path(name), self._fernet.encrypt(plaintext.encode()))
 
     def load[M: BaseModel](self, name: str, model_type: type[M]) -> M | None:
         path = self._path(name)
@@ -78,6 +80,30 @@ class EncryptedStore:
 
     def _path(self, name: str) -> Path:
         return self._dir / f"{name}.enc"
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    """Replace ``path`` with ``data`` so readers see the old file or the new one, never
+    a half-written one.
+
+    Why it matters here: HMRC refresh tokens are single-use. A crash midway through a
+    plain ``write_bytes`` (which truncates first) would destroy the only valid refresh
+    token and force a new browser sign-in.
+
+    Write to a temp file in the same directory (same filesystem, so the rename is
+    atomic), flush it to disk, then ``os.replace`` it over the destination.
+    """
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)  # never leave partial temp files behind
+        raise
 
 
 def new_key() -> str:

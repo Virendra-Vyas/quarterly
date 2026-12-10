@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import secrets
 import sys
+import threading
 import webbrowser
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -21,7 +22,7 @@ from datetime import UTC, datetime
 
 import httpx
 
-from mtd_mcp.callback_server import wait_for_code
+from mtd_mcp.callback_server import CallbackListener
 from mtd_mcp.config import Settings, load_settings
 from mtd_mcp.oauth import USER_TOKENS, OAuthClient, build_authorize_url, new_pkce_pair
 from mtd_mcp.test_support import TEST_USER, TestUser, create_individual
@@ -69,11 +70,14 @@ async def login(settings: Settings) -> None:
     user = store.load(TEST_USER, TestUser)
     if user is not None:
         print(f"Sign in as test user {user.user_id} (password: see create-test-user output).")
-    print(f"Opening your browser. If it does not open, visit:\n  {url}")
-    webbrowser.open(url)
-
-    # wait_for_code blocks on a socket, so run it in a worker thread.
-    code = await asyncio.to_thread(wait_for_code, settings.redirect_uri, state)
+    # Bind the callback socket *before* opening the browser: a signed-in browser can
+    # redirect at once, and some browser launchers block until the browser exits.
+    with CallbackListener(settings.redirect_uri, state) as listener:
+        print(f"Opening your browser. If it does not open, visit:\n  {url}")
+        # Daemon thread: a blocking launcher must not hold up the login, or the exit.
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+        # wait_for_code blocks on the socket, so run it off the event loop.
+        code = await asyncio.to_thread(listener.wait_for_code)
 
     async with sandbox_http(settings) as http:
         tokens = await oauth_client(http, settings).exchange_code(
