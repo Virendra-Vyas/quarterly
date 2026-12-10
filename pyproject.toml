@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Virendra Vyas" }]
 dependencies = [
+    "claude-agent-sdk>=0.2.191",
     "cryptography>=51.0.1",
     "httpx>=0.29.0",
     "mcp[cli]>=2.3.0",
@@ -21,13 +22,14 @@ mtd-mcp = "mtd_mcp.server:main"
 quarterly-auth = "mtd_mcp.auth_cli:main"
 # `uv run soletraderbench-generate`: rebuild the benchmark dataset from the persona specs.
 soletraderbench-generate = "soletraderbench.generate:main"
+quarterly = "quarterly_agent.run:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mtd_mcp", "src/soletraderbench"]
+packages = ["src/mtd_mcp", "src/soletraderbench", "src/quarterly_agent"]
 
 # The generator hashes the labelling rules into its manifest; ship a copy in the wheel.
 [tool.hatch.build.targets.wheel.force-include]
@@ -50,7 +52,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
-packages = ["mtd_mcp", "soletraderbench"]
+packages = ["mtd_mcp", "soletraderbench", "quarterly_agent"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
