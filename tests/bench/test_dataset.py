@@ -202,6 +202,18 @@ def test_annual_turnover_near_persona_spec(records: list[LabelledTransaction]) -
         assert abs(turnover - persona.turnover_approx) / persona.turnover_approx < 0.25
 
 
+@pytest.mark.parametrize("persona", PERSONAS, ids=lambda p: p.id)
+def test_every_quarter_has_turnover(records: list[LabelledTransaction], persona: object) -> None:
+    # Cumulative turnover must rise at every quarter end, i.e. each quarter on its own
+    # has some customer income. An empty quarter is unrealistic for a working trader.
+    mine = [r for r in records if r.transaction.persona == persona.id]  # type: ignore[attr-defined]
+    running = [
+        totals(mine, end)["periodIncome"].get("turnover", Decimal(0)) for end in QUARTER_ENDS
+    ]
+    in_quarter = [b - a for a, b in zip([Decimal(0), *running], running, strict=False)]
+    assert all(t > 0 for t in in_quarter), f"turnover per quarter: {in_quarter}"
+
+
 # --- Totals ----------------------------------------------------------------
 
 
