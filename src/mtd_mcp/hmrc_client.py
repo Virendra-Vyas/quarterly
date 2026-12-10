@@ -39,17 +39,14 @@ class TokenProvider(Protocol):
 
 
 class StaticTokenProvider:
-    """Uses one token from configuration. Stand-in until the OAuth flow exists."""
+    """Always returns the same token. Used in tests; real runs use RefreshingTokenProvider."""
 
     def __init__(self, token: SecretStr | None) -> None:
         self._token = token
 
     async def get_access_token(self) -> str:
         if self._token is None:
-            raise HmrcAuthError(
-                "No HMRC access token configured. Set HMRC_ACCESS_TOKEN in .env "
-                "(sandbox user token from the OAuth journey)."
-            )
+            raise HmrcAuthError("No HMRC access token available.")
         return self._token.get_secret_value()
 
 

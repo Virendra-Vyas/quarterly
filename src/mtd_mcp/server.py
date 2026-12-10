@@ -22,13 +22,8 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from mtd_mcp.config import Settings
-from mtd_mcp.hmrc_client import (
-    HmrcApiError,
-    HmrcAuthError,
-    HmrcClient,
-    StaticTokenProvider,
-)
+from mtd_mcp.config import load_settings
+from mtd_mcp.hmrc_client import HmrcApiError, HmrcAuthError, HmrcClient
 from mtd_mcp.models import (
     ListBusinessesResponse,
     Nino,
@@ -36,6 +31,8 @@ from mtd_mcp.models import (
     ObligationStatus,
     TypeOfBusiness,
 )
+from mtd_mcp.oauth import OAuthClient, RefreshingTokenProvider
+from mtd_mcp.token_store import EncryptedStore, TokenStoreError
 
 # Read-only tools that call an external system (HMRC), so open_world_hint=True.
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True)
@@ -51,14 +48,21 @@ ClientFactory = Callable[[], AbstractAsyncContextManager[HmrcClient]]
 
 @asynccontextmanager
 async def sandbox_client() -> AsyncIterator[HmrcClient]:
-    """Production wiring: settings from .env, one shared httpx client per server."""
-    settings = Settings()  # values come from env / .env (pydantic plugin knows this)
+    """Real wiring: settings from .env, one shared httpx client, stored OAuth tokens.
+
+    Fails at startup (clear message, no tools served) if HMRC_TOKEN_KEY is missing.
+    """
+    settings = load_settings()
+    store = EncryptedStore(settings.token_dir, settings.token_key)
     async with httpx.AsyncClient(
         base_url=str(settings.base_url), timeout=settings.request_timeout_seconds
     ) as http:
+        oauth = OAuthClient(
+            http, client_id=settings.client_id, client_secret=settings.client_secret
+        )
         yield HmrcClient(
             http,
-            StaticTokenProvider(settings.access_token),
+            RefreshingTokenProvider(store, oauth),
             test_scenario=settings.test_scenario,
         )
 
@@ -123,7 +127,7 @@ async def _call[T](call: Awaitable[T]) -> T:
         return await call
     except HmrcApiError as e:
         raise ToolError(f"HMRC returned {e.status_code} {e.code}: {e.message}") from e
-    except HmrcAuthError as e:
+    except (HmrcAuthError, TokenStoreError) as e:
         raise ToolError(str(e)) from e
     except ValueError as e:
         raise ToolError(f"Invalid request: {e}") from e

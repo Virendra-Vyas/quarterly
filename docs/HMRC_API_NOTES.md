@@ -18,7 +18,7 @@ Source: `DH/api-documentation/docs/authorisation/user-restricted-endpoints`.
 
 | Purpose | Method + path | Accept | Scope |
 |---|---|---|---|
-| Create test user | `POST /create-test-user/individuals` body `{"serviceNames":["national-insurance","self-assessment","mtd-income-tax"]}` | unconfirmed (assume `vnd.hmrc.1.0+json`) | app-restricted |
+| Create test user | `POST /create-test-user/individuals` body `{"serviceNames":["national-insurance","self-assessment","mtd-income-tax"]}` | `vnd.hmrc.1.0+json` (not in the spec; confirmed working 2026-12-10) | app-restricted |
 | Test support: add business | `POST /individuals/self-assessment-test-support/business/{nino}` | `vnd.hmrc.1.0+json` | **user-restricted** |
 | List businesses | `GET /individuals/business/details/{nino}/list` | `vnd.hmrc.2.0+json` | read |
 | Business details | `GET /individuals/business/details/{nino}/{businessId}` | `vnd.hmrc.2.0+json` | read |
@@ -56,4 +56,4 @@ Rules worth remembering:
 
 ## Still unconfirmed
 
-Accept header for Create Test User; whether Obligations 1.0/2.0 are retired; whether Obligations returns stateful data (it has no `STATEFUL` scenario).
+Whether Obligations 1.0/2.0 are retired; whether Obligations returns stateful data (it has no `STATEFUL` scenario).

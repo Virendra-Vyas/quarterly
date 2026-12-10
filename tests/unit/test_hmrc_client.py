@@ -141,7 +141,7 @@ async def test_test_scenario_header_is_sent_when_configured(hmrc_mock: respx.Moc
 async def test_missing_token_fails_before_any_request(hmrc_mock: respx.MockRouter) -> None:
     async with httpx.AsyncClient(base_url=BASE_URL) as http:
         client = HmrcClient(http, StaticTokenProvider(None))
-        with pytest.raises(HmrcAuthError, match="HMRC_ACCESS_TOKEN"):
+        with pytest.raises(HmrcAuthError, match="No HMRC access token"):
             await client.list_businesses(NINO)
 
     assert not hmrc_mock.calls

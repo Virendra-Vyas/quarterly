@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Virendra Vyas" }]
 dependencies = [
+    "cryptography>=51.0.1",
     "httpx>=0.29.0",
     "mcp[cli]>=2.3.0",
     "pydantic>=2.14.4",
@@ -16,6 +17,8 @@ dependencies = [
 [project.scripts]
 # `uv run mtd-mcp` starts the MCP server over stdio.
 mtd-mcp = "mtd_mcp.server:main"
+# `uv run quarterly-auth --help`: test users, sign-in, token status.
+quarterly-auth = "mtd_mcp.auth_cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -34,7 +37,7 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]  # assert is how pytest works
+"tests/**" = ["S101", "S105", "S106"]  # assert is how pytest works; tests use dummy tokens
 
 [tool.mypy]
 python_version = "3.12"
