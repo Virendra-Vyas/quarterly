@@ -1,0 +1,594 @@
+{
+  "plumber": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {},
+      "periodExpenses": {
+        "advertisingCosts": "123.59",
+        "carVanTravelExpenses": "603.84",
+        "costOfGoods": "3392.35",
+        "paymentsToSubcontractors": "620.53",
+        "professionalFees": "643.36"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "20337.95"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "123.59",
+        "carVanTravelExpenses": "1950.39",
+        "costOfGoods": "4889.76",
+        "financeCharges": "28.26",
+        "otherExpenses": "404.76",
+        "paymentsToSubcontractors": "620.53",
+        "professionalFees": "643.36"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "42178.41"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "123.59",
+        "carVanTravelExpenses": "13941.72",
+        "costOfGoods": "6787.96",
+        "financeCharges": "37.57",
+        "otherExpenses": "473.85",
+        "paymentsToSubcontractors": "1597.3",
+        "professionalFees": "643.36"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "69.09"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "60307.85"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "123.59",
+        "carVanTravelExpenses": "14632.23",
+        "costOfGoods": "7470.55",
+        "financeCharges": "37.57",
+        "otherExpenses": "765.41",
+        "paymentsToSubcontractors": "2490.16",
+        "professionalFees": "643.36"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "69.09"
+      }
+    }
+  ],
+  "electrician": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "22926.07"
+      },
+      "periodExpenses": {
+        "adminCosts": "24.49",
+        "carVanTravelExpenses": "1303.28",
+        "costOfGoods": "644.38",
+        "interestOnBankOtherLoans": "33.36",
+        "otherExpenses": "181.29"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "30631.98"
+      },
+      "periodExpenses": {
+        "adminCosts": "50.32",
+        "carVanTravelExpenses": "1912.71",
+        "costOfGoods": "1229.96",
+        "financeCharges": "19.92",
+        "interestOnBankOtherLoans": "33.36",
+        "otherExpenses": "692"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "36382.17"
+      },
+      "periodExpenses": {
+        "adminCosts": "104.29",
+        "carVanTravelExpenses": "2608.61",
+        "costOfGoods": "4860.06",
+        "financeCharges": "27.61",
+        "interestOnBankOtherLoans": "33.36",
+        "otherExpenses": "1203.29",
+        "professionalFees": "421.51"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "37.42"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "55311.32"
+      },
+      "periodExpenses": {
+        "adminCosts": "104.29",
+        "carVanTravelExpenses": "3206.58",
+        "costOfGoods": "7391.97",
+        "financeCharges": "33.76",
+        "interestOnBankOtherLoans": "72.58",
+        "otherExpenses": "1203.29",
+        "professionalFees": "421.51"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "37.42"
+      }
+    }
+  ],
+  "designer": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "22018.04"
+      },
+      "periodExpenses": {
+        "adminCosts": "699.71",
+        "costOfGoods": "-55.29",
+        "premisesRunningCosts": "449.16"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "32878.08"
+      },
+      "periodExpenses": {
+        "adminCosts": "733.59",
+        "advertisingCosts": "182.83",
+        "carVanTravelExpenses": "70.24",
+        "costOfGoods": "161.85",
+        "financeCharges": "6.1",
+        "premisesRunningCosts": "899.93"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "34463.03"
+      },
+      "periodExpenses": {
+        "adminCosts": "879.28",
+        "advertisingCosts": "182.83",
+        "carVanTravelExpenses": "175.58",
+        "costOfGoods": "284.3",
+        "financeCharges": "19.62",
+        "otherExpenses": "153.97",
+        "premisesRunningCosts": "1340.86",
+        "professionalFees": "622.73"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "51957.5"
+      },
+      "periodExpenses": {
+        "adminCosts": "959.74",
+        "advertisingCosts": "182.83",
+        "businessEntertainmentCosts": "179.21",
+        "carVanTravelExpenses": "175.58",
+        "costOfGoods": "552.22",
+        "financeCharges": "30.35",
+        "otherExpenses": "153.97",
+        "premisesRunningCosts": "1790.74",
+        "professionalFees": "622.73"
+      },
+      "periodDisallowableExpenses": {
+        "businessEntertainmentCostsDisallowable": "179.21"
+      }
+    }
+  ],
+  "photographer": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "19593.9"
+      },
+      "periodExpenses": {
+        "costOfGoods": "1445.44",
+        "financeCharges": "23.95",
+        "premisesRunningCosts": "1050"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "other": "329.49",
+        "turnover": "22697.36"
+      },
+      "periodExpenses": {
+        "costOfGoods": "1553.12",
+        "financeCharges": "47.82",
+        "otherExpenses": "1966.71",
+        "premisesRunningCosts": "2100",
+        "professionalFees": "333.23"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "79.65"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "other": "466.03",
+        "turnover": "26024.32"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "270.92",
+        "carVanTravelExpenses": "110.81",
+        "costOfGoods": "1553.12",
+        "financeCharges": "55.96",
+        "otherExpenses": "1966.71",
+        "premisesRunningCosts": "3150",
+        "professionalFees": "333.23"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "79.65"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "other": "634.38",
+        "turnover": "38330.97"
+      },
+      "periodExpenses": {
+        "adminCosts": "151.42",
+        "advertisingCosts": "270.92",
+        "carVanTravelExpenses": "110.81",
+        "costOfGoods": "1955.17",
+        "financeCharges": "78.35",
+        "otherExpenses": "2109.79",
+        "premisesRunningCosts": "4200",
+        "professionalFees": "333.23"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "79.65"
+      }
+    }
+  ],
+  "courier": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "13000.62"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "2186.67",
+        "financeCharges": "7.61",
+        "otherExpenses": "39.73"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "13000.62"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "3147.32",
+        "financeCharges": "38.7",
+        "interestOnBankOtherLoans": "31.01",
+        "otherExpenses": "39.73"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "19675.18"
+      },
+      "periodExpenses": {
+        "adminCosts": "10.19",
+        "carVanTravelExpenses": "4343.53",
+        "financeCharges": "38.7",
+        "interestOnBankOtherLoans": "31.01",
+        "otherExpenses": "57.42"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "31858.23"
+      },
+      "periodExpenses": {
+        "adminCosts": "24.62",
+        "carVanTravelExpenses": "5648.79",
+        "financeCharges": "38.7",
+        "interestOnBankOtherLoans": "70.21",
+        "otherExpenses": "99.43",
+        "professionalFees": "259.46"
+      },
+      "periodDisallowableExpenses": {}
+    }
+  ],
+  "taxi": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "8346.99"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "88.47",
+        "costOfGoods": "1480.1",
+        "financeCharges": "24.21"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "45.64"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "17051.8"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "2012.09",
+        "costOfGoods": "2964.18",
+        "financeCharges": "93.74"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "45.64"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "28117.06"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "2090.13",
+        "costOfGoods": "4456.26",
+        "financeCharges": "132.89",
+        "professionalFees": "352.98"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "45.64"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "38462.16"
+      },
+      "periodExpenses": {
+        "carVanTravelExpenses": "2401.02",
+        "costOfGoods": "5879.79",
+        "financeCharges": "132.89",
+        "professionalFees": "352.98"
+      },
+      "periodDisallowableExpenses": {
+        "carVanTravelExpensesDisallowable": "45.64"
+      }
+    }
+  ],
+  "hairdresser": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "5967.02"
+      },
+      "periodExpenses": {
+        "costOfGoods": "1054.36",
+        "financeCharges": "63.46",
+        "premisesRunningCosts": "1200"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "11028.33"
+      },
+      "periodExpenses": {
+        "costOfGoods": "1416.93",
+        "financeCharges": "63.46",
+        "premisesRunningCosts": "2400"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "22333.14"
+      },
+      "periodExpenses": {
+        "costOfGoods": "1891.5",
+        "financeCharges": "63.46",
+        "otherExpenses": "227.8",
+        "premisesRunningCosts": "3600"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "28105.42"
+      },
+      "periodExpenses": {
+        "costOfGoods": "2956.89",
+        "financeCharges": "63.46",
+        "otherExpenses": "633.85",
+        "premisesRunningCosts": "4800"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "77.94"
+      }
+    }
+  ],
+  "trainer": [
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-07-05"
+      },
+      "periodIncome": {
+        "turnover": "13672.57"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "29.2",
+        "financeCharges": "17.45",
+        "premisesRunningCosts": "750"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2026-10-05"
+      },
+      "periodIncome": {
+        "turnover": "18826.88"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "29.2",
+        "financeCharges": "17.45",
+        "otherExpenses": "53.7",
+        "premisesRunningCosts": "1500"
+      },
+      "periodDisallowableExpenses": {}
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-01-05"
+      },
+      "periodIncome": {
+        "turnover": "24390.63"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "136.51",
+        "financeCharges": "17.45",
+        "otherExpenses": "1677.94",
+        "premisesRunningCosts": "2250"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "81.59"
+      }
+    },
+    {
+      "periodDates": {
+        "periodStartDate": "2026-04-06",
+        "periodEndDate": "2027-04-05"
+      },
+      "periodIncome": {
+        "turnover": "26870.93"
+      },
+      "periodExpenses": {
+        "advertisingCosts": "136.51",
+        "financeCharges": "32.04",
+        "otherExpenses": "2239.31",
+        "premisesRunningCosts": "3000"
+      },
+      "periodDisallowableExpenses": {
+        "otherExpensesDisallowable": "81.59"
+      }
+    }
+  ]
+}
