@@ -4,7 +4,9 @@ The model is replaced by a fake that returns SoleTraderBench's ground truth, so 
 perfect categoriser must reproduce the bench's own year-to-date totals exactly.
 """
 
+import argparse
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +21,14 @@ from quarterly_agent.categoriser import (
     to_labels,
     user_prompt,
 )
-from quarterly_agent.run import _status_from, load_transactions, main, verdict, year_to_date
+from quarterly_agent.run import (
+    _status_from,
+    load_transactions,
+    main,
+    run,
+    verdict,
+    year_to_date,
+)
 
 pytestmark = pytest.mark.anyio
 
@@ -228,3 +237,18 @@ def test_verdict_only_claims_submitted_when_verified() -> None:
     assert verdict(True, None).startswith("UNKNOWN")
     assert verdict(True, {"status": "verified"}).startswith("SUBMITTED")
     assert verdict(True, {"status": "mismatch", "message": "m"}).startswith("NOT CONFIRMED")
+
+
+async def test_open_quarter_stops_before_any_model_call(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def no_model(*_: Any) -> Any:
+        raise AssertionError("the model must not be called for an open quarter")
+
+    monkeypatch.setattr("quarterly_agent.run.claude_structured", no_model)
+    args = argparse.Namespace(
+        persona="plumber", quarter=4, nino="x", business_id="y", allow_open_period=False
+    )
+    code = await run(args, ask=lambda _: True, today=lambda: date(2027, 4, 5))
+    assert code == 2
+    assert "2027-04-05, which has not passed yet" in capsys.readouterr().out

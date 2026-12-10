@@ -13,7 +13,7 @@ import argparse
 import asyncio
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -137,9 +137,14 @@ async def submit_with_agent(
     summary: CumulativeSummary,
     review: Sequence[LabelledTransaction],
     ask: AskHuman,
+    *,
+    allow_open_period: bool = False,
 ) -> tuple[ApprovalGate, dict[str, Any] | None, str]:
     gate = ApprovalGate(target, summary, review, ask)
     captured: dict[str, Any] = {}
+    server_env = {"HMRC_TEST_SCENARIO": "STATEFUL"}  # needed for read-back
+    if allow_open_period:
+        server_env["HMRC_ALLOW_OPEN_PERIODS"] = "1"
 
     async def capture(
         hook_input: HookInput, tool_use_id: str | None, context: HookContext
@@ -160,7 +165,7 @@ async def submit_with_agent(
                 "type": "stdio",
                 "command": sys.executable,
                 "args": ["-m", "mtd_mcp.server"],
-                "env": {"HMRC_TEST_SCENARIO": "STATEFUL"},  # needed for read-back
+                "env": server_env,
             }
         },
         strict_mcp_config=True,
@@ -194,7 +199,19 @@ def verdict(approved: bool, result: dict[str, Any] | None) -> str:
     return f"NOT CONFIRMED ({status}): {result.get('message', '')} {result.get('differences', '')}"
 
 
-async def run(args: argparse.Namespace, ask: AskHuman = ask_in_terminal) -> int:
+async def run(
+    args: argparse.Namespace,
+    ask: AskHuman = ask_in_terminal,
+    today: Callable[[], date] = date.today,
+) -> int:
+    end = QUARTER_ENDS[args.quarter - 1]
+    if end >= today() and not args.allow_open_period:
+        # The server refuses this too; stopping here saves a model call that can't be used.
+        print(
+            f"Q{args.quarter} ends on {end}, which has not passed yet, so it can't be submitted. "
+            "For synthetic future-dated bench data, rerun with --allow-open-period."
+        )
+        return 2
     txns = load_transactions(args.persona, args.quarter)
     print(f"{len(txns)} bank lines for {args.persona}, 6 April to {QUARTER_ENDS[args.quarter - 1]}")
     records = await categorise(txns, claude_structured)
@@ -203,7 +220,9 @@ async def run(args: argparse.Namespace, ask: AskHuman = ask_in_terminal) -> int:
 
     summary = year_to_date(records, args.quarter)
     target = Target(args.nino, args.business_id, TAX_YEAR)
-    gate, result, closing = await submit_with_agent(target, summary, review, ask)
+    gate, result, closing = await submit_with_agent(
+        target, summary, review, ask, allow_open_period=args.allow_open_period
+    )
     if closing:
         print(f"Agent: {closing}")
     print(verdict(gate.approved, result))
@@ -218,6 +237,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     r.add_argument("--quarter", type=int, choices=[1, 2, 3, 4], required=True)
     r.add_argument("--nino", required=True, help="the sandbox test user's NINO")
     r.add_argument("--business-id", required=True)
+    r.add_argument(
+        "--allow-open-period",
+        action="store_true",
+        help="sandbox bench runs only: allow a quarter that has not ended yet "
+        "(SoleTraderBench's 2026-27 data runs ahead of the calendar)",
+    )
     args = parser.parse_args(argv)
     raise SystemExit(asyncio.run(run(args)))
 
