@@ -23,9 +23,11 @@ Early build (week 1). Results will appear here only once they are measured.
 |---|---|
 | `list_businesses` | Lists the taxpayer's businesses (read) |
 | `get_obligations` | Quarterly periods and due dates (read) |
-| `prepare_quarterly_update` | Checks year-to-date figures and returns a preview plus a single-use, 15-minute approval token. Sends nothing. |
+| `prepare_quarterly_update` | Checks year-to-date figures and returns a preview plus a single-use, 15-minute approval token. Refuses a period that hasn't ended yet. Sends nothing. |
 | `submit_quarterly_update` | Takes only the token, sends exactly the previewed figures, then reads them back. Reports `verified` only if HMRC's copy matches every figure. |
 | `get_quarterly_update` | Reads the update HMRC holds (read) |
+
+SoleTraderBench's 2026-27 data runs ahead of the calendar, so a bench run for a quarter that hasn't ended needs an explicit opt-in: `uv run quarterly run ... --allow-open-period` (which starts the server with `HMRC_ALLOW_OPEN_PERIODS=1`).
 
 The token makes sure what HMRC receives is what was previewed. It does not by itself prove a human approved: that gate belongs to the agent (see `src/mtd_mcp/approvals.py`).
 

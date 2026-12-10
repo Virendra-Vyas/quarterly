@@ -15,6 +15,7 @@ See ``approvals.py`` for what the approval token does and does not guarantee.
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
@@ -118,7 +119,17 @@ async def sandbox_client() -> AsyncIterator[HmrcClient]:
 def create_server(
     make_client: ClientFactory = sandbox_client,
     make_approvals: Callable[[], ApprovalStore] = ApprovalStore,
+    *,
+    today: Callable[[], date] = date.today,
+    allow_open_periods: bool = False,
 ) -> MCPServer:
+    """Build the server. ``today`` is injectable so tests don't depend on the clock.
+
+    ``allow_open_periods`` lets a period that hasn't ended yet through. It exists only
+    for SoleTraderBench, whose synthetic 2026-27 data runs ahead of the real calendar;
+    it is off unless a human turns it on (see ``main``).
+    """
+
     @asynccontextmanager
     async def lifespan(_server: MCPServer) -> AsyncIterator[AppContext]:
         async with make_client() as hmrc:
@@ -184,6 +195,14 @@ def create_server(
         call submit_quarterly_update with the approval_token (valid 15 minutes, once).
         Sandbox only. Not tax advice.
         """
+        end = summary.period_dates.period_end_date
+        if end >= today() and not allow_open_periods:
+            # A quarterly update reports a period that is over. Before its last day has
+            # passed, more income or costs can still arrive, so the figures can't be final.
+            raise ToolError(
+                f"periodEndDate {end.isoformat()} has not passed yet: a quarterly update "
+                "can only be prepared once its period has ended."
+            )
         approvals = ctx.request_context.lifespan_context.approvals
         token, pending = approvals.issue(
             nino=nino, business_id=business_id, tax_year=tax_year, summary=summary
@@ -288,7 +307,10 @@ async def _call[T](call: Awaitable[T]) -> T:
 
 
 def main() -> None:
-    create_server().run()  # stdio transport by default
+    # Read from the process environment, not .env, so the opt-in is made per run
+    # (e.g. `quarterly run --allow-open-period`) and can't be left switched on by accident.
+    allow_open_periods = os.environ.get("HMRC_ALLOW_OPEN_PERIODS") == "1"
+    create_server(allow_open_periods=allow_open_periods).run()  # stdio transport by default
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ HMRC is mocked; figures are synthetic."""
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -207,6 +207,34 @@ async def test_prepare_returns_preview_without_calling_hmrc(
     assert preview["totalExpenses"] == 2220.1
     assert preview["totalDisallowableExpenses"] == 20.0
     assert not hmrc_mock.calls
+
+
+@pytest.mark.parametrize(
+    ("today", "allow", "refused"),
+    [
+        (date(2026, 7, 5), False, True),  # the period's last day: not over yet
+        (date(2026, 6, 1), False, True),
+        (date(2026, 7, 6), False, False),  # the day after: over
+        (date(2026, 6, 1), True, False),  # bench opt-in
+    ],
+)
+async def test_prepare_refuses_a_period_that_has_not_ended(
+    hmrc_client: HmrcClient, today: date, allow: bool, refused: bool
+) -> None:
+    @asynccontextmanager
+    async def fake_factory() -> AsyncIterator[HmrcClient]:
+        yield hmrc_client
+
+    server = create_server(fake_factory, today=lambda: today, allow_open_periods=allow)
+    async with Client(server, raise_exceptions=True) as c:
+        result = await c.call_tool(
+            "prepare_quarterly_update",
+            {"nino": NINO, "business_id": BUSINESS_ID, "tax_year": TAX_YEAR, "summary": SUMMARY_IN},
+        )
+
+    assert result.is_error is refused
+    if refused:
+        assert "2026-07-05 has not passed yet" in text_of(result)
 
 
 async def test_submit_verified_when_read_back_matches(
