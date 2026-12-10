@@ -79,6 +79,8 @@ Encoding rules (guide "getting it right"): US-ASCII, everything else percent-enc
 | Obligations, our created business | default | 404 `NO_OBLIGATIONS_FOUND` |
 | Obligations, `XBIS12345678901` | `DYNAMIC` | open cumulative periods for the requested dates |
 | Obligations, `XBIS12345678903` | `OPEN` | four 2018-19 open quarters |
+| Cumulative PUT, our created business, TY 2026-27, every income and expense field sent (zeros included) | `STATEFUL` | 204 |
+| Cumulative GET, same | `STATEFUL` | 200; every figure matched what was sent, so the body parsed with unknown keys forbidden |
 
 **Obligations is fixture-only in the sandbox.** It has no `STATEFUL` scenario, and every scenario is tied to HMRC's fixed business IDs (`XBIS1234567890{1,2,3}` and the `XPIS`/`XFIS` equivalents). It never returns obligations for a business created through Test Support. So the end-to-end demo reads obligation periods from the `DYNAMIC` fixture, and submits and reads back against the created business with `STATEFUL`.
 

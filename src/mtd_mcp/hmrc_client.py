@@ -19,6 +19,7 @@ from pydantic import SecretStr
 
 from mtd_mcp.fraud_headers import FraudHeaderProvider
 from mtd_mcp.models import (
+    CumulativeSummary,
     ListBusinessesResponse,
     ObligationsResponse,
     ObligationStatus,
@@ -27,6 +28,7 @@ from mtd_mcp.models import (
 
 BUSINESS_DETAILS_ACCEPT = "application/vnd.hmrc.2.0+json"
 OBLIGATIONS_ACCEPT = "application/vnd.hmrc.3.0+json"
+SELF_EMPLOYMENT_ACCEPT = "application/vnd.hmrc.5.0+json"
 MAX_OBLIGATION_RANGE_DAYS = 366  # Obligations 3.0 spec: fromDate/toDate at most 366 days apart
 
 
@@ -132,7 +134,41 @@ class HmrcClient:
         )
         return ObligationsResponse.model_validate(body)
 
+    async def submit_cumulative(
+        self, nino: str, business_id: str, tax_year: str, summary: CumulativeSummary
+    ) -> None:
+        """PUT the year-to-date summary. HMRC answers 204 with no body.
+
+        A 204 only means HMRC accepted the request; callers must read it back
+        with ``get_cumulative`` before telling anyone it was submitted.
+        """
+        await self._request(
+            "PUT",
+            _cumulative_path(nino, business_id, tax_year),
+            accept=SELF_EMPLOYMENT_ACCEPT,
+            json=summary.model_dump(mode="json", by_alias=True, exclude_none=True),
+        )
+
+    async def get_cumulative(self, nino: str, business_id: str, tax_year: str) -> CumulativeSummary:
+        body = await self._request(
+            "GET",
+            _cumulative_path(nino, business_id, tax_year),
+            accept=SELF_EMPLOYMENT_ACCEPT,
+        )
+        return CumulativeSummary.model_validate(body)
+
     async def _get(self, path: str, *, accept: str, params: dict[str, str] | None = None) -> object:
+        return await self._request("GET", path, accept=accept, params=params)
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        accept: str,
+        params: dict[str, str] | None = None,
+        json: object | None = None,
+    ) -> object:
         headers = {
             "Accept": accept,
             "Authorization": f"Bearer {await self._tokens.get_access_token()}",
@@ -143,10 +179,16 @@ class HmrcClient:
             # Built fresh per request: local IPs and their timestamp must be current.
             headers.update(self._fraud_headers.headers())
 
-        response = await self._http.get(path, headers=headers, params=params)
-        if response.is_success:
-            return response.json()
-        raise _to_error(response)
+        response = await self._http.request(method, path, headers=headers, params=params, json=json)
+        if not response.is_success:
+            raise _to_error(response)
+        if response.status_code == httpx.codes.NO_CONTENT:
+            return None
+        return response.json()
+
+
+def _cumulative_path(nino: str, business_id: str, tax_year: str) -> str:
+    return f"/individuals/business/self-employment/{nino}/{business_id}/cumulative/{tax_year}"
 
 
 def _to_error(response: httpx.Response) -> HmrcApiError:

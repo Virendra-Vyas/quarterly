@@ -26,14 +26,23 @@ async def client(hmrc_client: HmrcClient) -> AsyncIterator[Client]:
         yield c
 
 
-async def test_tools_are_listed_as_read_only(client: Client) -> None:
+async def test_tools_and_their_annotations(client: Client) -> None:
     tools = {t.name: t for t in (await client.list_tools()).tools}
 
-    assert set(tools) == {"list_businesses", "get_obligations"}
-    for tool in tools.values():
+    assert set(tools) == {
+        "list_businesses",
+        "get_obligations",
+        "get_quarterly_update",
+        "prepare_quarterly_update",
+        "submit_quarterly_update",
+    }
+    for name, tool in tools.items():
         assert tool.annotations is not None
-        assert tool.annotations.read_only_hint is True
         assert tool.output_schema is not None  # structured output is declared
+        # Only the submit tool may change anything at HMRC.
+        assert tool.annotations.read_only_hint is (name != "submit_quarterly_update")
+    assert tools["prepare_quarterly_update"].annotations.open_world_hint is False
+    assert tools["submit_quarterly_update"].annotations.destructive_hint is True
 
 
 async def test_list_businesses_returns_structured_content(
