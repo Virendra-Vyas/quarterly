@@ -26,6 +26,7 @@ from mtd_mcp.models import (
 
 BUSINESS_DETAILS_ACCEPT = "application/vnd.hmrc.2.0+json"
 OBLIGATIONS_ACCEPT = "application/vnd.hmrc.3.0+json"
+MAX_OBLIGATION_RANGE_DAYS = 366  # Obligations 3.0 spec: fromDate/toDate at most 366 days apart
 
 
 class TokenProvider(Protocol):
@@ -39,17 +40,14 @@ class TokenProvider(Protocol):
 
 
 class StaticTokenProvider:
-    """Uses one token from configuration. Stand-in until the OAuth flow exists."""
+    """Always returns the same token. Used in tests; real runs use RefreshingTokenProvider."""
 
     def __init__(self, token: SecretStr | None) -> None:
         self._token = token
 
     async def get_access_token(self) -> str:
         if self._token is None:
-            raise HmrcAuthError(
-                "No HMRC access token configured. Set HMRC_ACCESS_TOKEN in .env "
-                "(sandbox user token from the OAuth journey)."
-            )
+            raise HmrcAuthError("No HMRC access token available.")
         return self._token.get_secret_value()
 
 
@@ -103,6 +101,13 @@ class HmrcClient:
             raise ValueError("type_of_business is required when business_id is given")
         if (from_date is None) != (to_date is None):
             raise ValueError("from_date and to_date must be given together")
+        if from_date is not None and to_date is not None:
+            if to_date < from_date:
+                raise ValueError("to_date must not be before from_date")
+            if (to_date - from_date).days > MAX_OBLIGATION_RANGE_DAYS:
+                raise ValueError(
+                    f"from_date and to_date can be at most {MAX_OBLIGATION_RANGE_DAYS} days apart"
+                )
 
         params: dict[str, str] = {}
         if type_of_business is not None:
