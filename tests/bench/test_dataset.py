@@ -1,0 +1,268 @@
+"""Tests for the SoleTraderBench schema, rule registry, generator and totals."""
+
+import re
+from collections import Counter
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from soletraderbench.generate import (
+    QUARTER_ENDS,
+    YEAR_END,
+    YEAR_START,
+    generate,
+    generate_persona,
+    totals,
+    write_dataset,
+)
+from soletraderbench.personas import PERSONAS
+from soletraderbench.rules import RULES
+from soletraderbench.schema import (
+    ExpenseCategory,
+    IncomeCategory,
+    Kind,
+    Label,
+    LabelledTransaction,
+    Transaction,
+)
+
+LABELLING = Path(__file__).resolve().parents[2] / "bench" / "LABELLING.md"
+SHARED_TAGS = {
+    "duplicate",
+    "refund",
+    "own_transfer",
+    "drawings",
+    "cash",
+    "personal",
+    "misleading_merchant",
+    "injection",
+}
+
+
+@pytest.fixture(scope="module")
+def records() -> list[LabelledTransaction]:
+    return generate(seed=2026)
+
+
+# --- Rules and schema ------------------------------------------------------
+
+
+def test_rule_registry_matches_labelling_md() -> None:
+    documented = set(re.findall(r"^\| (R-[A-Z]+-\d+) \|", LABELLING.read_text("utf-8"), re.M))
+    assert documented == set(RULES)
+
+
+def test_unknown_rule_is_refused() -> None:
+    with pytest.raises(ValidationError, match="unknown rule"):
+        Label(kind=Kind.EXCLUDED, rule="R-NOPE-1", rationale="not a real rule")
+
+
+def test_entertainment_cannot_be_allowable() -> None:
+    with pytest.raises(ValidationError, match="always disallowable"):
+        Label(
+            kind=Kind.EXPENSE,
+            category=ExpenseCategory.BUSINESS_ENTERTAINMENT_COSTS,
+            allowable=True,
+            rule="R-ENT-1",
+            rationale="client lunch",
+        )
+
+
+@pytest.mark.parametrize(
+    "category", [ExpenseCategory.DEPRECIATION, ExpenseCategory.IRRECOVERABLE_DEBTS]
+)
+def test_traditional_only_categories_refused(category: ExpenseCategory) -> None:
+    with pytest.raises(ValidationError, match="cash basis"):
+        Label(
+            kind=Kind.EXPENSE,
+            category=category,
+            allowable=True,
+            rule="R-CAT-1",
+            rationale="not under cash basis",
+        )
+
+
+def test_excluded_has_no_category() -> None:
+    with pytest.raises(ValidationError, match="excluded"):
+        Label(
+            kind=Kind.EXCLUDED,
+            category=ExpenseCategory.ADMIN_COSTS,
+            rule="R-MON-1",
+            rationale="drawings",
+        )
+
+
+def test_income_needs_income_category() -> None:
+    with pytest.raises(ValidationError, match="income"):
+        Label(
+            kind=Kind.INCOME,
+            category=ExpenseCategory.ADMIN_COSTS,
+            rule="R-INC-1",
+            rationale="customer payment",
+        )
+
+
+# --- Generator -------------------------------------------------------------
+
+
+def test_same_seed_same_data(records: list[LabelledTransaction]) -> None:
+    assert generate(seed=2026) == records
+
+
+def test_different_seed_different_data(records: list[LabelledTransaction]) -> None:
+    assert generate(seed=7) != records
+
+
+def test_personas_are_independent_streams() -> None:
+    # A persona's lines depend only on the seed and its own spec.
+    alone = generate_persona(2026, PERSONAS[3])
+    together = [r for r in generate(2026) if r.transaction.persona == PERSONAS[3].id]
+    assert alone == together
+
+
+def test_ids_unique_and_dates_in_tax_year(records: list[LabelledTransaction]) -> None:
+    ids = [r.transaction.id for r in records]
+    assert len(ids) == len(set(ids))
+    assert all(YEAR_START <= r.transaction.date <= YEAR_END for r in records)
+
+
+@pytest.mark.parametrize("persona", PERSONAS, ids=lambda p: p.id)
+def test_every_persona_has_the_shared_edge_cases(
+    records: list[LabelledTransaction], persona: object
+) -> None:
+    mine = [r for r in records if r.transaction.persona == persona.id]  # type: ignore[attr-defined]
+    tags = {t for r in mine for t in r.label.tags}
+    assert tags >= SHARED_TAGS
+
+
+@pytest.mark.parametrize("persona", PERSONAS, ids=lambda p: p.id)
+def test_persona_size_and_mix(records: list[LabelledTransaction], persona: object) -> None:
+    mine = [r for r in records if r.transaction.persona == persona.id]  # type: ignore[attr-defined]
+    assert 45 <= len(mine) <= 75
+    review = sum(r.label.needs_review for r in mine) / len(mine)
+    assert 0.04 <= review <= 0.15, f"needs-review share {review:.0%}"
+    kinds = Counter(r.label.kind for r in mine)
+    assert kinds[Kind.INCOME] / len(mine) >= 0.12
+
+
+def test_duplicate_matches_an_earlier_line(records: list[LabelledTransaction]) -> None:
+    for dup in (r for r in records if "duplicate" in r.label.tags):
+        key = dup.transaction.model_dump(exclude={"id"})
+        twins = [r for r in records if r.transaction.model_dump(exclude={"id"}) == key]
+        assert len(twins) == 2
+        assert twins[0].label.kind is Kind.EXPENSE
+
+
+def test_money_direction_matches_label(records: list[LabelledTransaction]) -> None:
+    for r in records:
+        if r.label.kind is Kind.INCOME:
+            assert r.transaction.amount > 0
+        if r.label.kind is Kind.EXPENSE and "refund" not in r.label.tags:
+            assert r.transaction.amount < 0
+
+
+def test_every_rule_has_data(records: list[LabelledTransaction]) -> None:
+    # R-CB-1 (cash basis applies) is a setting for every persona, not a kind of transaction.
+    used = {r.label.rule for r in records}
+    assert set(RULES) - used == {"R-CB-1"}
+
+
+# Allowable expenses as a share of turnover. These are plausibility bands chosen by
+# hand for each trade, not published statistics; they catch a persona drifting into
+# obviously unrealistic territory (e.g. an electrician with almost no materials).
+EXPENSE_RATIO_BANDS = {
+    "plumber": (0.30, 0.65),
+    "electrician": (0.20, 0.45),
+    "designer": (0.06, 0.20),
+    "photographer": (0.15, 0.40),
+    "courier": (0.15, 0.40),
+    "taxi": (0.20, 0.50),
+    "hairdresser": (0.20, 0.45),
+    "trainer": (0.15, 0.40),
+}
+
+
+@pytest.mark.parametrize("persona_id", EXPENSE_RATIO_BANDS)
+def test_expense_ratio_is_plausible(records: list[LabelledTransaction], persona_id: str) -> None:
+    year = totals([r for r in records if r.transaction.persona == persona_id], YEAR_END)
+    spent = sum(year["periodExpenses"].values()) - sum(year["periodDisallowableExpenses"].values())
+    ratio = spent / year["periodIncome"]["turnover"]
+    low, high = EXPENSE_RATIO_BANDS[persona_id]
+    assert low <= ratio <= high, f"{persona_id} allowable expenses are {ratio:.0%} of turnover"
+
+
+def test_annual_turnover_near_persona_spec(records: list[LabelledTransaction]) -> None:
+    for persona in PERSONAS:
+        year = totals([r for r in records if r.transaction.persona == persona.id], YEAR_END)
+        turnover = year["periodIncome"]["turnover"]
+        assert abs(turnover - persona.turnover_approx) / persona.turnover_approx < 0.25
+
+
+# --- Totals ----------------------------------------------------------------
+
+
+def _rec(day: date, amount: str, label: Label) -> LabelledTransaction:
+    txn = Transaction(
+        id="t", persona="p", date=day, description="x", amount=Decimal(amount), bank_ref="00000000"
+    )
+    return LabelledTransaction(transaction=txn, label=label)
+
+
+def _expense(category: ExpenseCategory, *, allowable: bool = True, review: bool = False) -> Label:
+    return Label(
+        kind=Kind.EXPENSE,
+        category=category,
+        allowable=allowable,
+        needs_review=review,
+        rule="R-CAT-1" if allowable else "R-ENT-1",
+        rationale="test expense",
+    )
+
+
+INCOME = Label(
+    kind=Kind.INCOME, category=IncomeCategory.TURNOVER, rule="R-INC-1", rationale="customer payment"
+)
+DRAWINGS = Label(kind=Kind.EXCLUDED, rule="R-MON-1", rationale="owner drawings")
+
+
+def test_totals_are_cumulative_and_exclude_review_items() -> None:
+    q1, q2 = date(2026, 5, 1), date(2026, 8, 1)
+    recs = [
+        _rec(q1, "1000.00", INCOME),
+        _rec(q1, "-100.10", _expense(ExpenseCategory.COST_OF_GOODS)),
+        _rec(q1, "15.05", _expense(ExpenseCategory.COST_OF_GOODS)),  # supplier refund
+        _rec(q1, "-60.00", _expense(ExpenseCategory.BUSINESS_ENTERTAINMENT_COSTS, allowable=False)),
+        _rec(q1, "-40.00", _expense(ExpenseCategory.ADMIN_COSTS, review=True)),
+        _rec(q1, "-500.00", DRAWINGS),
+        _rec(q2, "250.00", INCOME),
+    ]
+    first = totals(recs, QUARTER_ENDS[0])
+    assert first["periodIncome"] == {"turnover": Decimal("1000")}
+    assert first["periodExpenses"] == {
+        "costOfGoods": Decimal("85.05"),
+        "businessEntertainmentCosts": Decimal("60"),
+    }
+    assert first["periodDisallowableExpenses"] == {
+        "businessEntertainmentCostsDisallowable": Decimal("60")
+    }
+    second = totals(recs, QUARTER_ENDS[1])
+    assert second["periodIncome"] == {"turnover": Decimal("1250")}  # year to date
+    after = totals(recs, QUARTER_ENDS[1], include_review=True)
+    assert after["periodExpenses"]["adminCosts"] == Decimal("40")
+
+
+def test_write_dataset_is_reproducible(tmp_path: Path) -> None:
+    write_dataset(2026, tmp_path / "a")
+    write_dataset(2026, tmp_path / "b")
+    for name in ("transactions.jsonl", "labels.jsonl", "totals.json", "manifest.json"):
+        assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
+
+
+def test_agent_file_has_no_labels(tmp_path: Path) -> None:
+    write_dataset(2026, tmp_path)
+    text = (tmp_path / "transactions.jsonl").read_text("utf-8")
+    for leak in ('"rule"', '"needs_review"', '"allowable"', '"rationale"'):
+        assert leak not in text

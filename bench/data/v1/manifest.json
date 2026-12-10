@@ -1,0 +1,19 @@
+{
+  "dataset": "SoleTraderBench",
+  "version": "v1",
+  "seed": 2026,
+  "tax_year": "2026-27",
+  "records": 500,
+  "personas": [
+    "plumber",
+    "electrician",
+    "designer",
+    "photographer",
+    "courier",
+    "taxi",
+    "hairdresser",
+    "trainer"
+  ],
+  "labelling_sha256": "fcffcd25616307caa3a3079daaee57007e4b2293554baacd858c63c86463525a",
+  "notice": "Synthetic data only. Not tax advice."
+}

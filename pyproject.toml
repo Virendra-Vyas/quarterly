@@ -19,13 +19,15 @@ dependencies = [
 mtd-mcp = "mtd_mcp.server:main"
 # `uv run quarterly-auth --help`: test users, sign-in, token status.
 quarterly-auth = "mtd_mcp.auth_cli:main"
+# `uv run soletraderbench-generate`: rebuild the benchmark dataset from the persona specs.
+soletraderbench-generate = "soletraderbench.generate:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mtd_mcp"]
+packages = ["src/mtd_mcp", "src/soletraderbench"]
 
 [tool.ruff]
 line-length = 100
@@ -44,7 +46,7 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
-packages = ["mtd_mcp"]
+packages = ["mtd_mcp", "soletraderbench"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
