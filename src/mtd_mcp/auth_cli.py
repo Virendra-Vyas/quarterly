@@ -4,6 +4,7 @@
     uv run quarterly-auth create-test-user   # make a fake MTD taxpayer in the sandbox
     uv run quarterly-auth login              # sign in as that user in your browser
     uv run quarterly-auth status             # what is stored (never prints secrets)
+    uv run quarterly-auth create-business    # add a synthetic self-employment business
 
 argparse (standard library) keeps the CLI dependency-free and easy to read.
 """
@@ -24,8 +25,20 @@ import httpx
 
 from mtd_mcp.callback_server import CallbackListener
 from mtd_mcp.config import Settings, load_settings
-from mtd_mcp.oauth import USER_TOKENS, OAuthClient, build_authorize_url, new_pkce_pair
-from mtd_mcp.test_support import TEST_USER, TestUser, create_individual
+from mtd_mcp.oauth import (
+    USER_TOKENS,
+    OAuthClient,
+    RefreshingTokenProvider,
+    build_authorize_url,
+    new_pkce_pair,
+)
+from mtd_mcp.test_support import (
+    TEST_USER,
+    TestUser,
+    create_business,
+    create_individual,
+    self_employment_business_body,
+)
 from mtd_mcp.token_store import EncryptedStore, TokenSet, new_key
 
 
@@ -55,6 +68,28 @@ async def create_test_user(settings: Settings) -> None:
     print(f"  NINO:     {user.nino}")
     print(f"  MTD IT ID: {user.mtd_it_id}")
     print("Next: uv run quarterly-auth login")
+
+
+async def create_test_business(
+    settings: Settings, trading_name: str, trading_type: str, tax_year_start: int
+) -> None:
+    store = EncryptedStore(settings.token_dir, settings.token_key)
+    user = store.load(TEST_USER, TestUser)
+    if user is None:
+        raise RuntimeError(
+            "No test user stored. Run `uv run quarterly-auth create-test-user` first."
+        )
+    body = self_employment_business_body(
+        trading_name=trading_name, trading_type=trading_type, tax_year_start=tax_year_start
+    )
+    async with sandbox_http(settings) as http:
+        # Test Support is user-restricted: it needs the signed-in user's token.
+        token = await RefreshingTokenProvider(
+            store, oauth_client(http, settings)
+        ).get_access_token()
+        business_id = await create_business(http, token, user.nino, body)
+    print(f"Created self-employment business {business_id} ({trading_name}) for NINO {user.nino}.")
+    print("HMRC purges sandbox test businesses after 7 days.")
 
 
 async def login(settings: Settings) -> None:
@@ -111,6 +146,10 @@ def main(argv: list[str] | None = None) -> int:
         ("status", "show what is stored, without secrets"),
     ]:
         sub.add_parser(name, help=help_text)
+    biz = sub.add_parser("create-business", help="add a synthetic self-employment business")
+    biz.add_argument("--trading-name", default="Quarterly Test Plumbing")
+    biz.add_argument("--trading-type", default="Plumbing")
+    biz.add_argument("--tax-year-start", type=int, default=2026, help="e.g. 2026 for 2026-27")
     args = parser.parse_args(argv)
 
     if args.command == "new-key":
@@ -121,6 +160,12 @@ def main(argv: list[str] | None = None) -> int:
         settings = load_settings()
         if args.command == "create-test-user":
             asyncio.run(create_test_user(settings))
+        elif args.command == "create-business":
+            asyncio.run(
+                create_test_business(
+                    settings, args.trading_name, args.trading_type, args.tax_year_start
+                )
+            )
         elif args.command == "login":
             asyncio.run(login(settings))
         else:

@@ -28,8 +28,9 @@ Source: `DH/api-documentation/docs/authorisation/user-restricted-endpoints`.
 | Validate fraud headers | `GET /test/fraud-prevention-headers/validate` | `vnd.hmrc.1.0+json` | app-restricted |
 
 Rules worth remembering:
-- `typeOfBusiness` is required when `businessId` is given; `fromDate` and `toDate` must come together.
+- `typeOfBusiness` is required when `businessId` is given; `fromDate` and `toDate` must come together and be at most **366 days** apart. Without dates, the range defaults to a year from today (unless `status=open`).
 - Businesses still in latency are not returned by Obligations; all-latent → 404 `NO_OBLIGATIONS_FOUND`.
+- **From TY 2026-27 obligations are cumulative**: every quarterly period starts on 6 April (seen live with `DYNAMIC`: 6 Apr–5 Jan, then 6 Apr–5 Apr). A quarterly update carries year-to-date totals, not one quarter's. The agent's totals and the benchmark's ground truth must be year-to-date.
 - The old `POST …/period` endpoint is for tax year 2024-25 and earlier only.
 
 ## Cumulative period summary body (SE Business 5.0)
@@ -54,6 +55,21 @@ Rules worth remembering:
 - `STATEFUL` is supported on list/retrieve business details and on the cumulative PUT/GET. Stateful data persists for **7 days**; without it, read-back returns canned data that will not match what was sent. Our honesty check depends on this.
 - Test users unused for ~90 days are deleted.
 
+### Observed live (2026-12-10)
+
+| Call | Scenario | Result |
+|---|---|---|
+| List businesses | default | canned `XBIS12345678901` "Company X", for any NINO |
+| List businesses | `STATEFUL` | the test user's real businesses (empty until one is created) |
+| Test Support: create business | (user token, `write:self-assessment`) | 201 `{businessId}`; HMRC purges it after 7 days |
+| Obligations, our created business | default | 404 `NO_OBLIGATIONS_FOUND` |
+| Obligations, `XBIS12345678901` | `DYNAMIC` | open cumulative periods for the requested dates |
+| Obligations, `XBIS12345678903` | `OPEN` | four 2018-19 open quarters |
+
+**Obligations is fixture-only in the sandbox.** It has no `STATEFUL` scenario, and every scenario is tied to HMRC's fixed business IDs (`XBIS1234567890{1,2,3}` and the `XPIS`/`XFIS` equivalents). It never returns obligations for a business created through Test Support. So the end-to-end demo reads obligation periods from the `DYNAMIC` fixture, and submits and reads back against the created business with `STATEFUL`.
+
+Create Test Business needs, for self-employment: `tradingName`, `tradingType`, `businessAddressLineOne`, `businessAddressCountryCode` (plus postcode for GB). It takes one accounting period, a full tax year (6 Apr–5 Apr). Leave out `latencyDetails` so the business is not latent.
+
 ## Still unconfirmed
 
-Whether Obligations 1.0/2.0 are retired; whether Obligations returns stateful data (it has no `STATEFUL` scenario).
+Whether Obligations 1.0/2.0 are retired.

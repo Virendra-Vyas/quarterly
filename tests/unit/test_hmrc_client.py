@@ -93,6 +93,8 @@ async def test_get_obligations_maps_params_and_parses_dates(
     [
         ({"business_id": "XBIS1"}, "type_of_business is required"),
         ({"from_date": date(2026, 4, 6)}, "must be given together"),
+        ({"from_date": date(2026, 4, 6), "to_date": date(2026, 4, 5)}, "must not be before"),
+        ({"from_date": date(2026, 1, 1), "to_date": date(2027, 1, 3)}, "at most 366 days"),
     ],
 )
 async def test_get_obligations_enforces_hmrc_param_rules_before_calling(

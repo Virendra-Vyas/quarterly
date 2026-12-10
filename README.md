@@ -33,9 +33,10 @@ uv run quarterly-auth new-key          # paste the output line into .env
 uv run quarterly-auth create-test-user # a fake MTD taxpayer; prints its sign-in details
 uv run quarterly-auth login            # sign in as that user on HMRC's sandbox page
 uv run quarterly-auth status
+uv run quarterly-auth create-business  # synthetic self-employment business; HMRC purges it after 7 days
 ```
 
-Your sandbox application must list `http://localhost:8765/callback` as a redirect URI and be subscribed to Create Test User, Business Details (MTD), Obligations (MTD) and Self Employment Business (MTD). Tokens are stored encrypted in `.tokens/` (git-ignored) and refresh automatically.
+Your sandbox application must list `http://localhost:8765/callback` as a redirect URI and be subscribed to Create Test User, Business Details (MTD), Obligations (MTD), Self Employment Business (MTD) and Self Assessment Test Support (MTD). Tokens are stored encrypted in `.tokens/` (git-ignored) and refresh automatically.
 
 ## Licence
 

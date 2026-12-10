@@ -97,8 +97,11 @@ def create_server(make_client: ClientFactory = sandbox_client) -> MCPServer:
         """Get quarterly income-and-expenditure obligations: period dates, due date, status.
 
         Rules: type_of_business is required if business_id is given; from_date and
-        to_date must be given together. Businesses still in their latency period are
-        not returned by HMRC. Sandbox only.
+        to_date must be given together and be at most 366 days apart. Businesses still
+        in their latency period are not returned by HMRC.
+
+        From tax year 2026-27 every period starts on 6 April: quarterly updates are
+        cumulative (year to date), not one quarter's figures. Sandbox only.
         """
         hmrc = ctx.request_context.lifespan_context.hmrc
         return await _call(
