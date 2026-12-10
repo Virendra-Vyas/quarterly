@@ -150,6 +150,9 @@ class PeriodDates(WriteModel):
 class PeriodIncome(WriteModel):
     turnover: NonNegativeMoney = ZERO
     other: NonNegativeMoney = ZERO
+    # Tax already deducted from trading income (rare for sole traders). Optional in
+    # HMRC's schema, so it is left out of the body when absent, and it is not income.
+    tax_taken_off_trading_income: NonNegativeMoney | None = None
 
 
 class PeriodExpenses(WriteModel):

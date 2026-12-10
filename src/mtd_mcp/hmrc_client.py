@@ -146,7 +146,7 @@ class HmrcClient:
             "PUT",
             _cumulative_path(nino, business_id, tax_year),
             accept=SELF_EMPLOYMENT_ACCEPT,
-            json=summary.model_dump(mode="json", by_alias=True),
+            json=summary.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
     async def get_cumulative(self, nino: str, business_id: str, tax_year: str) -> CumulativeSummary:

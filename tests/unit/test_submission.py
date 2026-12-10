@@ -37,7 +37,9 @@ SUMMARY_IN: dict[str, Any] = {
 
 def held_by_hmrc(**overrides: Any) -> dict[str, Any]:
     """What HMRC returns on read-back: our body, as JSON numbers."""
-    body = CumulativeSummary.model_validate(SUMMARY_IN).model_dump(mode="json", by_alias=True)
+    body = CumulativeSummary.model_validate(SUMMARY_IN).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
     for path, value in overrides.items():
         section, field = path.split(".")
         body[section][field] = value
@@ -48,7 +50,9 @@ def held_by_hmrc(**overrides: Any) -> dict[str, Any]:
 
 
 def test_sparse_input_is_sent_with_every_field_as_numbers() -> None:
-    body = CumulativeSummary.model_validate(SUMMARY_IN).model_dump(mode="json", by_alias=True)
+    body = CumulativeSummary.model_validate(SUMMARY_IN).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
 
     assert body["periodIncome"] == {"turnover": 15250.4, "other": 0.0}
     assert len(body["periodExpenses"]) == 15
@@ -248,6 +252,67 @@ async def test_submit_unverified_when_read_back_fails(
 
     assert result.structured_content is not None
     assert result.structured_content["status"] == "unverified"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"content": b"not json"},
+        {"json": {"periodDates": "wrong shape"}},
+    ],
+)
+async def test_submit_unverified_when_read_back_body_is_unusable(
+    client: Client, hmrc_mock: respx.MockRouter, response: dict[str, Any]
+) -> None:
+    hmrc_mock.put(PATH).respond(204)
+    hmrc_mock.get(PATH).respond(200, **response)
+
+    result = await client.call_tool(
+        "submit_quarterly_update", {"approval_token": await prepare(client)}
+    )
+
+    assert not result.is_error
+    assert result.structured_content is not None
+    assert result.structured_content["status"] == "unverified"
+
+
+async def test_tax_taken_off_is_optional_sent_when_given_and_verified(
+    client: Client, hmrc_mock: respx.MockRouter
+) -> None:
+    put = hmrc_mock.put(PATH).respond(204)
+    summary = {
+        **SUMMARY_IN,
+        "periodIncome": {"turnover": "100.00", "taxTakenOffTradingIncome": "20.00"},
+    }
+    sent = CumulativeSummary.model_validate(summary).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
+    hmrc_mock.get(PATH).respond(json=sent)
+
+    prepared = await client.call_tool(
+        "prepare_quarterly_update",
+        {"nino": NINO, "business_id": BUSINESS_ID, "tax_year": TAX_YEAR, "summary": summary},
+    )
+    assert prepared.structured_content is not None
+    assert prepared.structured_content["totalIncome"] == 100.0  # tax taken off is not income
+    result = await client.call_tool(
+        "submit_quarterly_update",
+        {"approval_token": prepared.structured_content["approvalToken"]},
+    )
+
+    assert (
+        json.loads(put.calls.last.request.content)["periodIncome"]["taxTakenOffTradingIncome"]
+        == 20.0
+    )
+    assert result.structured_content is not None
+    assert result.structured_content["status"] == "verified"
+
+
+def test_tax_taken_off_is_left_out_when_absent() -> None:
+    body = CumulativeSummary.model_validate(SUMMARY_IN).model_dump(
+        mode="json", by_alias=True, exclude_none=True
+    )
+    assert "taxTakenOffTradingIncome" not in body["periodIncome"]
 
 
 async def test_rejected_put_is_an_error_and_token_is_spent(

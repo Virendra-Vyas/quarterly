@@ -26,7 +26,6 @@ import httpx
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import ValidationError
 
 from mtd_mcp.approvals import ApprovalError, ApprovalStore
 from mtd_mcp.config import load_settings
@@ -235,7 +234,9 @@ def create_server(
             held = await app.hmrc.get_cumulative(
                 pending.nino, pending.business_id, pending.tax_year
             )
-        except (HmrcApiError, HmrcAuthError, httpx.HTTPError, ValidationError) as e:
+        # ValueError covers a malformed JSON body and pydantic's ValidationError: the
+        # write was accepted, so the answer must still be "unverified", not a crash.
+        except (HmrcApiError, HmrcAuthError, httpx.HTTPError, ValueError) as e:
             return SubmissionResult(
                 status=SubmissionStatus.UNVERIFIED,
                 message=f"HMRC accepted the update but reading it back failed ({e}). "
