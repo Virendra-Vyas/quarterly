@@ -17,6 +17,7 @@ from typing import Protocol
 import httpx
 from pydantic import SecretStr
 
+from mtd_mcp.fraud_headers import FraudHeaderProvider
 from mtd_mcp.models import (
     ListBusinessesResponse,
     ObligationsResponse,
@@ -72,11 +73,15 @@ class HmrcClient:
         tokens: TokenProvider,
         *,
         test_scenario: str | None = None,
+        fraud_headers: FraudHeaderProvider | None = None,
     ) -> None:
         # ``http`` must already have base_url set to the sandbox (see server lifespan).
         self._http = http
         self._tokens = tokens
         self._test_scenario = test_scenario
+        # None until SystemContextCollector is written; HMRC requires these on every
+        # call, so submissions must not ship without them.
+        self._fraud_headers = fraud_headers
 
     async def list_businesses(self, nino: str) -> ListBusinessesResponse:
         body = await self._get(
@@ -134,7 +139,9 @@ class HmrcClient:
         }
         if self._test_scenario:
             headers["Gov-Test-Scenario"] = self._test_scenario
-        # TODO(fraud-headers): add Gov-Client-* / Gov-Vendor-* headers here.
+        if self._fraud_headers is not None:
+            # Built fresh per request: local IPs and their timestamp must be current.
+            headers.update(self._fraud_headers.headers())
 
         response = await self._http.get(path, headers=headers, params=params)
         if response.is_success:

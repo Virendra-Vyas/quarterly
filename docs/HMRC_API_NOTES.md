@@ -49,6 +49,20 @@ Rules worth remembering:
 - DESKTOP_APP_DIRECT: 14 headers (Gov-Client-*: Connection-Method, Device-ID, Local-IPs, Local-IPs-Timestamp, MAC-Addresses, Multi-Factor, Screens, Timezone, User-Agent, User-IDs, Window-Size; Gov-Vendor-*: License-IDs, Product-Name, Version).
 - Validator returns `code: VALID_HEADERS | INVALID_HEADERS | POTENTIALLY_INVALID_HEADERS` plus `errors[]` / `warnings[]`. Per-API feedback: `GET /test/fraud-prevention-headers/{api}/validation-feedback?connectionMethod=…`.
 
+Quarterly uses **DESKTOP_APP_DIRECT**: the agent and CLI run on the user's machine and call HMRC directly, with no server of ours in between. Code: `src/mtd_mcp/fraud_headers.py`. Encoding is unit-tested against HMRC's own examples. Collecting the real device values (`SystemContextCollector`) is not written yet, so `HmrcClient` sends no fraud headers until it is.
+
+Encoding rules (guide "getting it right"): US-ASCII, everything else percent-encoded; key-value `k=v&k2=v2` (keys and values encoded, `=` `&` not); lists `a,b` (items encoded, `,` not, no empty items). Never send placeholders such as `null`. Missing data is only allowed after telling HMRC why (the guide gives the contact).
+
+### Observed live (2026-12-10), synthetic values
+
+| Sent | HTTP | `code` | Notes |
+|---|---|---|---|
+| All 14 headers, HMRC's example values, Multi-Factor and License-IDs empty | 200 | `POTENTIALLY_INVALID_HEADERS` | warnings only: `EMPTY_HEADER` on `gov-client-multi-factor` and `gov-vendor-license-ids` |
+| Same, with `Gov-Client-Timezone: GMT` | 200 | `INVALID_HEADERS` | `errors[]`: `INVALID_HEADER` on `gov-client-timezone` |
+
+- **Invalid headers still return 200**; the verdict is only in the body. Body: `specVersion` ("3.3"), `code`, `message`, `errors[]` / `warnings[]` of `{code, message, headers[]}`.
+- Open decisions: Quarterly has no MFA of its own and no licence key, so those two headers are empty. Either add values that are true, or document the reason and tell HMRC, as the warning says.
+
 ## Sandbox behaviour
 
 - `Gov-Test-Scenario` header selects canned responses per endpoint; unknown value → `RULE_INCORRECT_GOV_TEST_SCENARIO`.
