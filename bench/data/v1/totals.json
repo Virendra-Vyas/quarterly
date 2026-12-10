@@ -5,7 +5,9 @@
         "periodStartDate": "2026-04-06",
         "periodEndDate": "2026-07-05"
       },
-      "periodIncome": {},
+      "periodIncome": {
+        "turnover": "17921.12"
+      },
       "periodExpenses": {
         "advertisingCosts": "123.59",
         "carVanTravelExpenses": "603.84",
@@ -21,7 +23,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "20337.95"
+        "turnover": "30818.28"
       },
       "periodExpenses": {
         "advertisingCosts": "123.59",
@@ -40,7 +42,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "42178.41"
+        "turnover": "44343.63"
       },
       "periodExpenses": {
         "advertisingCosts": "123.59",
@@ -84,7 +86,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "22926.07"
+        "turnover": "19147.57"
       },
       "periodExpenses": {
         "adminCosts": "24.49",
@@ -101,7 +103,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "30631.98"
+        "turnover": "32129.58"
       },
       "periodExpenses": {
         "adminCosts": "50.32",
@@ -119,7 +121,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "36382.17"
+        "turnover": "43154.97"
       },
       "periodExpenses": {
         "adminCosts": "104.29",
@@ -163,7 +165,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "22018.04"
+        "turnover": "16916.68"
       },
       "periodExpenses": {
         "adminCosts": "699.71",
@@ -178,7 +180,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "32878.08"
+        "turnover": "27074.34"
       },
       "periodExpenses": {
         "adminCosts": "733.59",
@@ -196,7 +198,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "34463.03"
+        "turnover": "39563.52"
       },
       "periodExpenses": {
         "adminCosts": "879.28",
@@ -241,7 +243,8 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "19593.9"
+        "other": "158.04",
+        "turnover": "15384.84"
       },
       "periodExpenses": {
         "costOfGoods": "1445.44",
@@ -257,7 +260,7 @@
       },
       "periodIncome": {
         "other": "329.49",
-        "turnover": "22697.36"
+        "turnover": "23454.79"
       },
       "periodExpenses": {
         "costOfGoods": "1553.12",
@@ -276,8 +279,8 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "other": "466.03",
-        "turnover": "26024.32"
+        "other": "497.84",
+        "turnover": "29381.28"
       },
       "periodExpenses": {
         "advertisingCosts": "270.92",
@@ -323,7 +326,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "13000.62"
+        "turnover": "8700.3"
       },
       "periodExpenses": {
         "carVanTravelExpenses": "2186.67",
@@ -338,7 +341,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "13000.62"
+        "turnover": "19179.95"
       },
       "periodExpenses": {
         "carVanTravelExpenses": "3147.32",
@@ -354,7 +357,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "19675.18"
+        "turnover": "24901.95"
       },
       "periodExpenses": {
         "adminCosts": "10.19",
@@ -391,7 +394,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "8346.99"
+        "turnover": "10251.63"
       },
       "periodExpenses": {
         "carVanTravelExpenses": "88.47",
@@ -408,7 +411,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "17051.8"
+        "turnover": "22694.83"
       },
       "periodExpenses": {
         "carVanTravelExpenses": "2012.09",
@@ -425,7 +428,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "28117.06"
+        "turnover": "31293.5"
       },
       "periodExpenses": {
         "carVanTravelExpenses": "2090.13",
@@ -463,7 +466,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "5967.02"
+        "turnover": "7915.11"
       },
       "periodExpenses": {
         "costOfGoods": "1054.36",
@@ -478,7 +481,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "11028.33"
+        "turnover": "17408.91"
       },
       "periodExpenses": {
         "costOfGoods": "1416.93",
@@ -493,7 +496,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "22333.14"
+        "turnover": "22728.37"
       },
       "periodExpenses": {
         "costOfGoods": "1891.5",
@@ -529,7 +532,7 @@
         "periodEndDate": "2026-07-05"
       },
       "periodIncome": {
-        "turnover": "13672.57"
+        "turnover": "7400.02"
       },
       "periodExpenses": {
         "advertisingCosts": "29.2",
@@ -544,7 +547,7 @@
         "periodEndDate": "2026-10-05"
       },
       "periodIncome": {
-        "turnover": "18826.88"
+        "turnover": "13241.14"
       },
       "periodExpenses": {
         "advertisingCosts": "29.2",
@@ -560,7 +563,7 @@
         "periodEndDate": "2027-01-05"
       },
       "periodIncome": {
-        "turnover": "24390.63"
+        "turnover": "24169.94"
       },
       "periodExpenses": {
         "advertisingCosts": "136.51",

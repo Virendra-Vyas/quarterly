@@ -59,7 +59,23 @@ def _dates(rng: random.Random, template: Template) -> list[date]:
         days = [date(y, m, template.monthly_day) for y, m in months]
         return [d for d in days if YEAR_START <= d <= YEAR_END]
     span = (YEAR_END - YEAR_START).days
-    return [YEAR_START + timedelta(days=rng.randint(0, span)) for _ in range(template.count)]
+    offsets = [rng.randint(0, span) for _ in range(template.count)]
+    if template.label.kind is Kind.INCOME and template.count >= len(QUARTER_ENDS):
+        # Regular income is paid all year round, so deal the payments out to the quarters
+        # in turn (Q1, Q2, Q3, Q4, Q1, ...) and squash each one into its quarter, keeping
+        # its relative position. The random draws are the same as before, so the rest of
+        # the persona's stream (amounts, narratives, other lines) is unchanged.
+        return [
+            _into_quarter(i % len(QUARTER_ENDS), offset, span) for i, offset in enumerate(offsets)
+        ]
+    return [YEAR_START + timedelta(days=offset) for offset in offsets]
+
+
+def _into_quarter(quarter: int, offset: int, span: int) -> date:
+    """Map a day offset in the whole year (0..span) to the same relative day in one quarter."""
+    start = YEAR_START if quarter == 0 else QUARTER_ENDS[quarter - 1] + timedelta(days=1)
+    length = (QUARTER_ENDS[quarter] - start).days
+    return start + timedelta(days=offset * length // span)
 
 
 def _lines(rng: random.Random, persona: Persona) -> list[tuple[Transaction, Label]]:
