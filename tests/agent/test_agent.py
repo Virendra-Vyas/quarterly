@@ -12,8 +12,14 @@ import pytest
 
 from mtd_mcp.models import CumulativeSummary
 from quarterly_agent.approval import PREPARE, READ_BACK, SUBMIT, ApprovalGate, Target, describe
-from quarterly_agent.categoriser import LABEL_SCHEMA, categorise, system_prompt, to_labels
-from quarterly_agent.run import _status_from, load_transactions, verdict, year_to_date
+from quarterly_agent.categoriser import (
+    LABEL_SCHEMA,
+    categorise,
+    system_prompt,
+    to_labels,
+    user_prompt,
+)
+from quarterly_agent.run import _status_from, load_transactions, main, verdict, year_to_date
 
 pytestmark = pytest.mark.anyio
 
@@ -105,6 +111,20 @@ def test_load_is_year_to_date_for_one_persona() -> None:
     assert {t.persona for t in q2} == {"courier"}
     assert set(q1) < set(q2)
     assert max(t.date for t in q1).isoformat() <= "2026-07-05"
+
+
+def test_unknown_persona_is_refused() -> None:
+    # A typo must stop the run, not submit an empty year-to-date update.
+    with pytest.raises(ValueError, match="unknown persona"):
+        load_transactions("plumbr", 1)
+    with pytest.raises(SystemExit):
+        main(["run", "--persona", "plumbr", "--quarter", "1", "--nino", "x", "--business-id", "y"])
+
+
+def test_prompt_carries_bank_refs_for_the_duplicate_rule() -> None:
+    txns = load_transactions("plumber", 1)
+    lines = json.loads(user_prompt(txns).split("\n", 1)[1])
+    assert [line["bank_ref"] for line in lines] == [t.bank_ref for t in txns]
 
 
 # --- approval gate -------------------------------------------------------------

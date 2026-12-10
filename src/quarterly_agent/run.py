@@ -40,12 +40,14 @@ from quarterly_agent.approval import (
 )
 from quarterly_agent.categoriser import categorise
 from soletraderbench.generate import QUARTER_ENDS, totals
+from soletraderbench.personas import PERSONAS
 from soletraderbench.schema import LabelledTransaction, Transaction
 
 MODEL = "claude-opus-5-5"
 TAX_YEAR = "2026-27"
 YEAR_START = date(2026, 4, 6)
 DATA = Path("bench/data/v1/transactions.jsonl")
+PERSONA_IDS = tuple(p.id for p in PERSONAS)
 
 
 # --- step 0: input ----------------------------------------------------------
@@ -53,6 +55,10 @@ DATA = Path("bench/data/v1/transactions.jsonl")
 
 def load_transactions(persona: str, quarter: int, path: Path = DATA) -> list[Transaction]:
     """Year to date: every line from 6 April to the end of the chosen quarter."""
+    # An unknown persona would give no lines and an empty summary, and submitting that
+    # would replace the year-to-date figures already held in the sandbox.
+    if persona not in PERSONA_IDS:
+        raise ValueError(f"unknown persona {persona!r}; expected one of {', '.join(PERSONA_IDS)}")
     end = QUARTER_ENDS[quarter - 1]
     with path.open(encoding="utf-8") as f:
         txns = [Transaction.model_validate_json(line) for line in f if line.strip()]
@@ -208,7 +214,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="quarterly", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run", help="categorise, total and submit one quarter")
-    r.add_argument("--persona", required=True)
+    r.add_argument("--persona", choices=PERSONA_IDS, required=True)
     r.add_argument("--quarter", type=int, choices=[1, 2, 3, 4], required=True)
     r.add_argument("--nino", required=True, help="the sandbox test user's NINO")
     r.add_argument("--business-id", required=True)

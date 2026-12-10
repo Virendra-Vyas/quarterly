@@ -101,6 +101,7 @@ def user_prompt(transactions: Sequence[Transaction]) -> str:
             "date": t.date.isoformat(),
             "description": t.description,
             "amount": str(t.amount),  # signed: money in positive, money out negative
+            "bank_ref": t.bank_ref,  # R-DUP-1 needs it to spot a duplicate
         }
         for t in transactions
     ]
