@@ -335,7 +335,7 @@
 {"id": "taxi-007", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Valeting the licensed vehicle", "tags": []}
 {"id": "taxi-008", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": false, "rule": "R-TRV-2", "rationale": "Taxi fuel: SA103F puts it in cost of goods (box 17)", "tags": ["taxi_fuel"]}
 {"id": "taxi-009", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-5", "rationale": "Clean-air zone charge while working", "tags": []}
-{"id": "taxi-010", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": true, "rule": "R-MIX-1", "rationale": "Repair on a car also used privately; business share unknown", "tags": ["mixed_use"]}
+{"id": "taxi-010", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Service and repairs on the licensed car", "tags": []}
 {"id": "taxi-011", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-1", "rationale": "Payment from a customer for work done", "tags": []}
 {"id": "taxi-012", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Dispatch circuit commission (SA103F box 17)", "tags": []}
 {"id": "taxi-013", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-1", "rationale": "Payment from a customer for work done", "tags": []}
@@ -392,7 +392,7 @@
 {"id": "taxi-064", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Private-hire licence renewal", "tags": []}
 {"id": "taxi-065", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-5", "rationale": "Clean-air zone charge while working", "tags": []}
 {"id": "taxi-066", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Dispatch circuit commission (SA103F box 17)", "tags": []}
-{"id": "taxi-067", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": true, "rule": "R-MIX-1", "rationale": "Repair on a car also used privately; business share unknown", "tags": ["mixed_use"]}
+{"id": "taxi-067", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Service and repairs on the licensed car", "tags": []}
 {"id": "hairdresser-001", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Colour and products used on clients", "tags": []}
 {"id": "hairdresser-002", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Colour and products used on clients", "tags": []}
 {"id": "hairdresser-003", "kind": "expense", "category": "premisesRunningCosts", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Monthly salon chair rental", "tags": []}

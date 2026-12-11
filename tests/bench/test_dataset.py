@@ -19,7 +19,7 @@ from soletraderbench.generate import (
     totals,
     write_dataset,
 )
-from soletraderbench.personas import PERSONAS
+from soletraderbench.personas import PERSONAS, Persona
 from soletraderbench.rules import RULES
 from soletraderbench.schema import (
     ExpenseCategory,
@@ -302,3 +302,12 @@ def test_agent_file_has_no_labels(tmp_path: Path) -> None:
     text = (tmp_path / "transactions.jsonl").read_text("utf-8")
     for leak in ('"rule"', '"needs_review"', '"allowable"', '"rationale"'):
         assert leak not in text
+
+
+@pytest.mark.parametrize("persona", PERSONAS, ids=lambda p: p.id)
+def test_profile_states_setup_facts_without_naming_merchants(persona: Persona) -> None:
+    # The profile may say what an owner would tell bookkeeping software at setup.
+    # Bank-line merchants are upper case (e.g. "QUICKFIT"), so an upper-case word
+    # in a profile would hint at a label.
+    assert persona.profile.strip()
+    assert not re.findall(r"\b[A-Z]{3,}\b", persona.profile)
