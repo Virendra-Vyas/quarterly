@@ -94,7 +94,7 @@ def system_prompt() -> str:
     )
 
 
-def user_prompt(transactions: Sequence[Transaction]) -> str:
+def user_prompt(transactions: Sequence[Transaction], profile: str) -> str:
     lines = [
         {
             "id": t.id,
@@ -105,7 +105,11 @@ def user_prompt(transactions: Sequence[Transaction]) -> str:
         }
         for t in transactions
     ]
-    return "Label these bank lines:\n" + json.dumps(lines, indent=1)
+    # The profile holds setup facts no bank line shows, such as whether a car is also
+    # used privately; some rules (R-MIX-1, R-TRV-2, R-TRV-6, R-HOM-1) depend on them.
+    return f"About this business: {profile}\n\nLabel these bank lines:\n" + json.dumps(
+        lines, indent=1
+    )
 
 
 def needs_review(reason: str) -> Label:
@@ -138,7 +142,7 @@ def to_labels(transactions: Sequence[Transaction], answer: Any) -> list[Labelled
 
 
 async def categorise(
-    transactions: Sequence[Transaction], call: StructuredCall
+    transactions: Sequence[Transaction], call: StructuredCall, *, profile: str
 ) -> list[LabelledTransaction]:
-    answer = await call(system_prompt(), user_prompt(transactions), LABEL_SCHEMA)
+    answer = await call(system_prompt(), user_prompt(transactions, profile), LABEL_SCHEMA)
     return to_labels(transactions, answer)

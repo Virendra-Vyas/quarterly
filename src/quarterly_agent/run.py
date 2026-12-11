@@ -49,6 +49,7 @@ TAX_YEAR = "2026-27"
 YEAR_START = date(2026, 4, 6)
 DATA = Path("bench/data/v1/transactions.jsonl")
 PERSONA_IDS = tuple(p.id for p in PERSONAS)
+PROFILES = {p.id: p.profile for p in PERSONAS}
 
 
 # --- step 0: input ----------------------------------------------------------
@@ -218,7 +219,7 @@ async def run(
         return 2
     txns = load_transactions(args.persona, args.quarter)
     print(f"{len(txns)} bank lines for {args.persona}, 6 April to {QUARTER_ENDS[args.quarter - 1]}")
-    records = await categorise(txns, claude_structured)
+    records = await categorise(txns, claude_structured, profile=PROFILES[args.persona])
     review = [r for r in records if r.label.needs_review]
     print(f"Categorised: {len(records) - len(review)} labelled, {len(review)} need review")
 

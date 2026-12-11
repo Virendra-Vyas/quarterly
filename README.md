@@ -27,6 +27,8 @@ Early build (week 1). Results will appear here only once they are measured.
 | `submit_quarterly_update` | Takes only the token, sends exactly the previewed figures, then reads them back. Reports `verified` only if HMRC's copy matches every figure. |
 | `get_quarterly_update` | Reads the update HMRC holds (read) |
 
+The agent's categoriser sees each bank line plus a one-line business profile (for example, whether a car is also used privately), as an owner would give bookkeeping software at setup. Some labels depend on those facts, and no bank line shows them. The profiles are in `src/soletraderbench/personas.py`.
+
 SoleTraderBench's 2026-27 data runs ahead of the calendar, so a bench run for a quarter that hasn't ended needs an explicit opt-in: `uv run quarterly run ... --allow-open-period` (which starts the server with `HMRC_ALLOW_OPEN_PERIODS=1`).
 
 The token makes sure what HMRC receives is what was previewed. It does not by itself prove a human approved: that gate belongs to the agent (see `src/mtd_mcp/approvals.py`).

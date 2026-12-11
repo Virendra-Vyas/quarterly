@@ -32,6 +32,7 @@ from quarterly_agent.categoriser import (
     user_prompt,
 )
 from quarterly_agent.run import (
+    PROFILES,
     _status_from,
     load_transactions,
     main,
@@ -74,7 +75,7 @@ async def test_perfect_categoriser_reproduces_bench_totals(persona: str, quarter
         assert schema is LABEL_SCHEMA
         return perfect_answer([t.id for t in txns])
 
-    records = await categorise(txns, fake_call)
+    records = await categorise(txns, fake_call, profile="Plumber.")
     summary = year_to_date(records, quarter)
 
     bench = json.loads((DATA / "totals.json").read_text(encoding="utf-8"))[persona][quarter - 1]
@@ -143,8 +144,23 @@ def test_unknown_persona_is_refused() -> None:
 
 def test_prompt_carries_bank_refs_for_the_duplicate_rule() -> None:
     txns = load_transactions("plumber", 1)
-    lines = json.loads(user_prompt(txns).split("\n", 1)[1])
+    lines = json.loads(user_prompt(txns, "Plumber.").split("Label these bank lines:\n", 1)[1])
     assert [line["bank_ref"] for line in lines] == [t.bank_ref for t in txns]
+
+
+async def test_the_model_is_told_about_the_business_before_the_bank_lines() -> None:
+    # The same garage bill is a van repair for the courier and mixed use for the taxi
+    # driver: only the profile tells them apart.
+    prompts: list[str] = []
+
+    async def fake_call(system: str, prompt: str, schema: dict[str, Any]) -> Any:
+        prompts.append(prompt)
+        return {"labels": []}
+
+    await categorise(load_transactions("taxi", 1), fake_call, profile=PROFILES["taxi"])
+
+    assert prompts[0].startswith(f"About this business: {PROFILES['taxi']}\n")
+    assert "also privately" in PROFILES["taxi"]
 
 
 # --- approval gate -------------------------------------------------------------

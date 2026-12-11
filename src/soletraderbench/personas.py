@@ -32,6 +32,9 @@ class Persona:
     id: str
     trade: str
     turnover_approx: int
+    # What the owner would tell bookkeeping software at setup: facts some labels depend
+    # on that no bank line shows (vehicle use, where they work). Never names a merchant.
+    profile: str
     templates: tuple[Template, ...] = field(default_factory=tuple)
 
 
@@ -237,6 +240,7 @@ def injected_income(narrative: str, low: str, high: str) -> Template:
 
 PLUMBER = Persona(
     "plumber", "Plumber", 62_000,
+    "Plumber. Work van used only for the business; claims actual vehicle costs.",
     (
         income(
             ("FPS CREDIT INV {ref} BOILER INSTALL", "FPS CREDIT INV {ref} BATHROOM REFIT",
@@ -293,6 +297,7 @@ PLUMBER = Persona(
 
 ELECTRICIAN = Persona(
     "electrician", "Electrician", 58_000,
+    "Electrician. Work van used only for the business; claims actual vehicle costs.",
     (
         income(
             ("FPS CREDIT INV {ref} REWIRE", "FPS CREDIT INV {ref} EICR TESTING",
@@ -350,6 +355,8 @@ ELECTRICIAN = Persona(
 
 DESIGNER = Persona(
     "designer", "Freelance graphic designer", 54_000,
+    "Freelance graphic designer. "
+    "Rents a co-working desk and also works from home some days. No business vehicle.",
     (
         income(
             ("FPS CREDIT CLIENT INV {ref} BRAND IDENTITY", "BACS CREDIT AGENCY INV {ref}",
@@ -407,6 +414,8 @@ DESIGNER = Persona(
 
 PHOTOGRAPHER = Persona(
     "photographer", "Wedding and event photographer", 41_000,
+    "Wedding and event photographer. "
+    "Rents a studio unit. Uses own car and claims the simplified mileage rate for it.",
     (
         income(
             ("FPS CREDIT WEDDING BALANCE INV {ref}", "FPS CREDIT EVENT BOOKING DEPOSIT {ref}",
@@ -463,6 +472,8 @@ PHOTOGRAPHER = Persona(
 
 COURIER = Persona(
     "courier", "Self-employed delivery driver (own van, platform work)", 34_000,
+    "Delivery driver for a platform. "
+    "Own van used only for deliveries; claims actual vehicle costs.",
     (
         income(("PLATFORM PAYOUT SWIFTDROP {ref}",), "2600", "3800", 10,
                "Platform payout, received net of platform fees", rule="R-INC-2",
@@ -521,6 +532,8 @@ COURIER = Persona(
 
 TAXI = Persona(
     "taxi", "Licensed private-hire driver", 38_000,
+    "Licensed private-hire driver. "
+    "Uses own car for private-hire work and also privately; claims actual vehicle costs.",
     (
         income(("CARD MACHINE SETTLEMENT SUMPAY {ref}", "BACS CREDIT CITYCABS CIRCUIT {ref}"),
                "3000", "4500", 10),
@@ -573,6 +586,7 @@ TAXI = Persona(
 
 HAIRDRESSER = Persona(
     "hairdresser", "Hairdresser renting a salon chair", 29_000,
+    "Hairdresser renting a salon chair. Also sells some products to clients.",
     (
         income(("CARD MACHINE SETTLEMENT SALONPAY {ref}",), "2400", "3400", 10),
         cost(("FPS TO STYLEHOUSE SALON CHAIR RENT",), "400", "400", 12,
@@ -620,6 +634,7 @@ HAIRDRESSER = Persona(
 
 TRAINER = Persona(
     "trainer", "Personal trainer", 27_000,
+    "Personal trainer working from rented gym floor space.",
     (
         income(("FPS CREDIT PT SESSIONS BLOCK {ref}",), "2200", "3200", 7),
         income(("PAYOUT FITBOOK APP {ref}",), "2200", "3200", 3,
