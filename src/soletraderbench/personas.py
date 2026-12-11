@@ -533,7 +533,7 @@ COURIER = Persona(
 TAXI = Persona(
     "taxi", "Licensed private-hire driver", 38_000,
     "Licensed private-hire driver. "
-    "Uses own car for private-hire work and also privately; claims actual vehicle costs.",
+    "Own car used only for private-hire work; claims actual vehicle costs.",
     (
         income(("CARD MACHINE SETTLEMENT SUMPAY {ref}", "BACS CREDIT CITYCABS CIRCUIT {ref}"),
                "3000", "4500", 10),
@@ -563,9 +563,7 @@ TAXI = Persona(
              monthly_day=28),
         accountant("250", "400"),
         cost(("CARD PAYMENT QUICKFIT GARAGE",), "150", "420", 2,
-             E.CAR_VAN_TRAVEL_EXPENSES, "R-MIX-1",
-             "Repair on a car also used privately; business share unknown",
-             review=True, tags=("mixed_use",)),
+             E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-1", "Service and repairs on the licensed car"),
         mixed_phone(1),
         unknown_meal(),
         *shared_edge_cases(

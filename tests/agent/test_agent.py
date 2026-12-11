@@ -149,8 +149,8 @@ def test_prompt_carries_bank_refs_for_the_duplicate_rule() -> None:
 
 
 async def test_the_model_is_told_about_the_business_before_the_bank_lines() -> None:
-    # The same garage bill is a van repair for the courier and mixed use for the taxi
-    # driver: only the profile tells them apart.
+    # The same fuel bill is cost of goods for the taxi driver, travel for the courier
+    # and excluded for the photographer on mileage: only the profile tells them apart.
     prompts: list[str] = []
 
     async def fake_call(system: str, prompt: str, schema: dict[str, Any]) -> Any:
@@ -160,7 +160,7 @@ async def test_the_model_is_told_about_the_business_before_the_bank_lines() -> N
     await categorise(load_transactions("taxi", 1), fake_call, profile=PROFILES["taxi"])
 
     assert prompts[0].startswith(f"About this business: {PROFILES['taxi']}\n")
-    assert "also privately" in PROFILES["taxi"]
+    assert "only for private-hire work" in PROFILES["taxi"]
 
 
 # --- approval gate -------------------------------------------------------------
