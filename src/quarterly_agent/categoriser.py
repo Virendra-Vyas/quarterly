@@ -89,7 +89,11 @@ def system_prompt() -> str:
         "using its id.\n\n"
         "Field rules: income has an income category and allowable null; an expense has an "
         "expense category and allowable true or false; an excluded item has category and "
-        "allowable both null.\n\n"
+        "allowable both null. These hold for needs-review lines too: a needs-review "
+        "expense still gives its best-guess category and allowable true or false. A line "
+        "that is neither business income nor a business expense (a mileage conflict under "
+        "R-TRV-6, a transfer, drawings) is kind excluded, not an expense with a null "
+        "category.\n\n"
         f"<labelling_rules>\n{rules}\n</labelling_rules>"
     )
 
