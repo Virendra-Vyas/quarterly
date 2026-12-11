@@ -21,6 +21,7 @@ from quarterly_agent.approval import (
     SUBMIT,
     ApprovalGate,
     Target,
+    ask_in_terminal,
     describe,
 )
 from quarterly_agent.categoriser import (
@@ -178,7 +179,7 @@ def decision(output: Any) -> str:
 
 
 async def test_prepare_allowed_only_with_the_computed_figures() -> None:
-    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: True)
+    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: "8901")
     changed = prepare_args()
     changed["summary"]["periodExpenses"]["adminCosts"] = 5000.0
 
@@ -191,16 +192,20 @@ async def test_prepare_allowed_only_with_the_computed_figures() -> None:
 
 
 async def test_prepare_denied_for_a_different_business() -> None:
-    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: True)
+    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: "8901")
     args = prepare_args(business_id="XAIS99999999999")
     assert decision(await gate(pre(PREPARE, args), "t", {"signal": None})) == "deny"
 
 
-@pytest.mark.parametrize(("answer", "expected"), [(True, "allow"), (False, "deny")])
-async def test_submit_needs_the_human(answer: bool, expected: str) -> None:
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [("8901", "allow"), (" 8901\n", "allow"), ("yes", "deny"), ("", "deny"), ("1234", "deny")],
+)
+async def test_submit_needs_the_business_ids_last_4_characters(answer: str, expected: str) -> None:
+    # A plain "yes" (typed ahead, or meant for another window) must not approve.
     asked: list[str] = []
 
-    def ask(question: str) -> bool:
+    def ask(question: str) -> str:
         asked.append(question)
         return answer
 
@@ -208,14 +213,16 @@ async def test_submit_needs_the_human(answer: bool, expected: str) -> None:
     out = await gate(pre(SUBMIT, {"approval_token": "x"}), "t", {"signal": None})
 
     assert decision(out) == expected
-    assert gate.approved is answer
+    assert gate.approved is (expected == "allow")
+    assert gate.answer == answer
+    assert "type 8901" in asked[0]
     assert "£    1,000.00" in asked[0] and "Not tax advice" in asked[0]
 
 
 async def test_a_yes_after_the_hook_timed_out_is_not_an_approval() -> None:
     # The SDK blocks the call once the hook times out, so a late yes approves nothing.
     times = iter([0.0, float(APPROVAL_TIMEOUT_S)])
-    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: True, clock=lambda: next(times))
+    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: "8901", clock=lambda: next(times))
     out = await gate(pre(SUBMIT, {"approval_token": "x"}), "t", {"signal": None})
 
     assert decision(out) == "deny"
@@ -233,15 +240,24 @@ async def test_the_gate_hook_waits_as_long_as_the_approval_token_lasts(
         yield
 
     monkeypatch.setattr("quarterly_agent.run.query", fake_query)
-    await submit_with_agent(TARGET, summary(), [], ask=lambda q: True)
+    await submit_with_agent(TARGET, summary(), [], ask=lambda q: "8901")
 
     gate_matcher = seen[0].hooks["PreToolUse"][0]
     assert gate_matcher.timeout == APPROVAL_TIMEOUT_S == DEFAULT_TTL.total_seconds()
     assert gate_matcher.on_failure == "block"
 
 
+def test_terminal_ask_returns_exactly_what_was_typed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # stdin is not a terminal here, so clearing typed-ahead input is skipped safely.
+    monkeypatch.setattr("builtins.input", lambda prompt: " 8901 ")
+    assert ask_in_terminal("Submit?") == " 8901 "
+    assert "Submit?" in capsys.readouterr().out
+
+
 async def test_other_tools_are_denied_and_read_back_allowed() -> None:
-    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: True)
+    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: "8901")
     assert decision(await gate(pre("Bash", {}), "t", {"signal": None})) == "deny"
     assert decision(await gate(pre(READ_BACK, {}), "t", {"signal": None})) == "allow"
 
@@ -287,6 +303,6 @@ async def test_open_quarter_stops_before_any_model_call(
     args = argparse.Namespace(
         persona="plumber", quarter=4, nino="x", business_id="y", allow_open_period=False
     )
-    code = await run(args, ask=lambda _: True, today=lambda: date(2027, 4, 5))
+    code = await run(args, ask=lambda _: "8901", today=lambda: date(2027, 4, 5))
     assert code == 2
     assert "2027-04-05, which has not passed yet" in capsys.readouterr().out

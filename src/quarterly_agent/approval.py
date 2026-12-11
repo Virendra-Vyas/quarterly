@@ -10,7 +10,8 @@ What it enforces, per tool:
 - ``prepare_quarterly_update``: allowed only if the figures are exactly the ones the
   code computed. The model passes the summary along; it may not edit it.
 - ``submit_quarterly_update``: shows the human the figures and every needs-review
-  line, and allows the call only on an explicit "yes".
+  line, and allows the call only if the human types the last 4 characters of the
+  business ID. A plain "yes" typed ahead or sent to the wrong window can't do it.
 - ``get_quarterly_update``: read-only, allowed.
 - anything else: denied.
 
@@ -20,6 +21,7 @@ means: what HMRC receives is what code computed and what the human approved.
 
 from __future__ import annotations
 
+import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -38,13 +40,12 @@ PREPARE = f"mcp__{SERVER}__prepare_quarterly_update"
 SUBMIT = f"mcp__{SERVER}__submit_quarterly_update"
 READ_BACK = f"mcp__{SERVER}__get_quarterly_update"
 
-# Shows the human a question; returns True only for an explicit yes.
-AskHuman = Callable[[str], bool]
+# Shows the human a question and returns exactly what they typed.
+AskHuman = Callable[[str], str]
 
 # How long the human has to answer, in seconds. The question is asked inside the
-# hook, and the SDK times a hook out after 60 s by default; with on_failure="block"
-# a timed-out gate blocks the submit. 15 minutes matches the server's approval
-# token, which cannot be used after that anyway.
+# hook, and with on_failure="block" a timed-out gate blocks the submit. 15 minutes
+# matches the server's approval token, which cannot be used after that anyway.
 APPROVAL_TIMEOUT_S = 15 * 60
 
 
@@ -110,7 +111,8 @@ class ApprovalGate:
         self._review = review
         self._ask = ask
         self._clock = clock
-        self.approved = False  # for the run report: did a human say yes?
+        self.approved = False  # for the run report: did a human approve?
+        self.answer: str | None = None  # for the run report: what they typed
 
     async def __call__(
         self, hook_input: HookInput, tool_use_id: str | None, context: HookContext
@@ -126,12 +128,15 @@ class ApprovalGate:
             return self._check_prepare(args)
         if tool == SUBMIT:
             t = self._target
+            code = confirmation_code(t)
             question = (
                 describe(self._expected, self._review)
-                + f"\n\nBusiness {t.business_id}, tax year {t.tax_year}. Submit this to HMRC?"
+                + f"\n\nBusiness {t.business_id}, tax year {t.tax_year}. To submit this to "
+                f"HMRC, type {code} (the business ID's last 4 characters). Anything else cancels."
             )
             asked_at = self._clock()
-            yes = self._ask(question)
+            self.answer = self._ask(question)
+            yes = self.answer.strip().upper() == code
             if self._clock() - asked_at >= APPROVAL_TIMEOUT_S:
                 # The SDK has already timed the hook out and blocked the call, so a
                 # yes now would approve nothing. Don't report it as an approval.
@@ -163,6 +168,27 @@ class ApprovalGate:
         return _decision("allow", "Figures match the computed totals.")
 
 
-def ask_in_terminal(question: str) -> bool:
+def confirmation_code(target: Target) -> str:
+    """What the human must type: specific to this business, so a stray "yes" can't approve."""
+    return target.business_id[-4:].upper()
+
+
+def ask_in_terminal(question: str) -> str:
+    _discard_typed_ahead()
     print(question)
-    return input("Type 'yes' to submit: ").strip().lower() == "yes"
+    return input("Type it here: ")
+
+
+def _discard_typed_ahead() -> None:
+    """Drop anything typed before the question was shown, so it can't answer it."""
+    if not sys.stdin.isatty():
+        return
+    if sys.platform == "win32":
+        import msvcrt
+
+        while msvcrt.kbhit():
+            msvcrt.getwch()
+    else:
+        import termios
+
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)

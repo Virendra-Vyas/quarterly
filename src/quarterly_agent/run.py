@@ -172,7 +172,7 @@ async def submit_with_agent(
         strict_mcp_config=True,
         setting_sources=[],
         hooks={
-            # The gate asks the human, so it must outlast the SDK's 60 s hook default.
+            # The gate waits for the human, so give it as long as the approval token lasts.
             "PreToolUse": [
                 HookMatcher(hooks=[gate], on_failure="block", timeout=APPROVAL_TIMEOUT_S)
             ],
@@ -229,6 +229,8 @@ async def run(
     )
     if closing:
         print(f"Agent: {closing}")
+    if gate.answer is not None:
+        print(f"Answer received: {gate.answer!r}")
     print(verdict(gate.approved, result))
     return 0 if result and result.get("status") == "verified" else 1
 
