@@ -32,6 +32,7 @@ from claude_agent_sdk.types import SyncHookJSONOutput
 
 from mtd_mcp.models import CumulativeSummary
 from quarterly_agent.approval import (
+    APPROVAL_TIMEOUT_S,
     SUBMIT,
     ApprovalGate,
     AskHuman,
@@ -171,7 +172,10 @@ async def submit_with_agent(
         strict_mcp_config=True,
         setting_sources=[],
         hooks={
-            "PreToolUse": [HookMatcher(hooks=[gate], on_failure="block")],
+            # The gate asks the human, so it must outlast the SDK's 60 s hook default.
+            "PreToolUse": [
+                HookMatcher(hooks=[gate], on_failure="block", timeout=APPROVAL_TIMEOUT_S)
+            ],
             "PostToolUse": [HookMatcher(matcher=SUBMIT, hooks=[capture])],
         },
         max_turns=6,
