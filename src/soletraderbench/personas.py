@@ -588,7 +588,7 @@ HAIRDRESSER = Persona(
              E.OTHER_EXPENSES, "R-TRN-1", "Course updating current hairdressing skills"),
         cost(("CARD PAYMENT SALONWEAR UNIFORMS",), "30", "60", 1,
              E.OTHER_EXPENSES, "R-CLO-1", "Salon tunic uniform", tags=("clothing",)),
-        cost(("CARD PAYMENT FASHIONHOUSE",), "40", "90", 1,
+        cost(("CARD PAYMENT FASHIONHOUSE DRESS",), "40", "90", 1,
              E.OTHER_EXPENSES, "R-CLO-2", "Everyday dress worn at work: disallowable",
              allowable=False, tags=("clothing",)),
         cost(("SALONPAY CARD READER FEES",), "12", "30", 3,
