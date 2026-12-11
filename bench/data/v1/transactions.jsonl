@@ -437,7 +437,7 @@
 {"id":"hairdresser-042","persona":"hairdresser","date":"2027-01-07","description":"CARD MACHINE SETTLEMENT SALONPAY 30678","amount":"2889.5","bank_ref":"65804277"}
 {"id":"hairdresser-043","persona":"hairdresser","date":"2027-01-08","description":"CARD PAYMENT PROSALON SUPPLIES","amount":"-212.75","bank_ref":"08102289"}
 {"id":"hairdresser-044","persona":"hairdresser","date":"2027-01-13","description":"CARD PAYMENT PROSALON RETAIL STOCK","amount":"-244.83","bank_ref":"87982622"}
-{"id":"hairdresser-045","persona":"hairdresser","date":"2027-01-23","description":"CARD PAYMENT FASHIONHOUSE","amount":"-77.94","bank_ref":"06413001"}
+{"id":"hairdresser-045","persona":"hairdresser","date":"2027-01-23","description":"CARD PAYMENT FASHIONHOUSE DRESS","amount":"-77.94","bank_ref":"06413001"}
 {"id":"hairdresser-046","persona":"hairdresser","date":"2027-01-25","description":"TRANSFER TO OWN ACCOUNT 62692","amount":"-1082.13","bank_ref":"85502771"}
 {"id":"hairdresser-047","persona":"hairdresser","date":"2027-01-30","description":"CARD PAYMENT BEAUTYMART","amount":"-50.29","bank_ref":"97003857"}
 {"id":"hairdresser-048","persona":"hairdresser","date":"2027-02-01","description":"FPS TO STYLEHOUSE SALON CHAIR RENT","amount":"-400","bank_ref":"64132359"}
