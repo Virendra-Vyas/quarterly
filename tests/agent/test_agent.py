@@ -127,6 +127,14 @@ def test_prompt_carries_the_rules_and_the_abstention_instruction() -> None:
     assert "needs_review" in prompt
 
 
+def test_prompt_says_review_and_excluded_lines_still_need_valid_fields() -> None:
+    # Live runs lost two correct labels to validation: a review expense with allowable
+    # null (designer home energy) and an R-TRV-6 line sent as an expense (photographer).
+    prompt = system_prompt()
+    assert "a needs-review expense still gives its best-guess category and allowable" in prompt
+    assert "R-TRV-6" in prompt and "is kind excluded" in prompt
+
+
 def test_load_is_year_to_date_for_one_persona() -> None:
     q1, q2 = load_transactions("courier", 1), load_transactions("courier", 2)
     assert {t.persona for t in q2} == {"courier"}
