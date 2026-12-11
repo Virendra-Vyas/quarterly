@@ -20,6 +20,7 @@ means: what HMRC receives is what code computed and what the human approved.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
@@ -39,6 +40,12 @@ READ_BACK = f"mcp__{SERVER}__get_quarterly_update"
 
 # Shows the human a question; returns True only for an explicit yes.
 AskHuman = Callable[[str], bool]
+
+# How long the human has to answer, in seconds. The question is asked inside the
+# hook, and the SDK times a hook out after 60 s by default; with on_failure="block"
+# a timed-out gate blocks the submit. 15 minutes matches the server's approval
+# token, which cannot be used after that anyway.
+APPROVAL_TIMEOUT_S = 15 * 60
 
 
 @dataclass(frozen=True)
@@ -96,11 +103,13 @@ class ApprovalGate:
         expected: CumulativeSummary,
         review: Sequence[LabelledTransaction],
         ask: AskHuman,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._target = target
         self._expected = expected
         self._review = review
         self._ask = ask
+        self._clock = clock
         self.approved = False  # for the run report: did a human say yes?
 
     async def __call__(
@@ -121,7 +130,13 @@ class ApprovalGate:
                 describe(self._expected, self._review)
                 + f"\n\nBusiness {t.business_id}, tax year {t.tax_year}. Submit this to HMRC?"
             )
-            if self._ask(question):
+            asked_at = self._clock()
+            yes = self._ask(question)
+            if self._clock() - asked_at >= APPROVAL_TIMEOUT_S:
+                # The SDK has already timed the hook out and blocked the call, so a
+                # yes now would approve nothing. Don't report it as an approval.
+                return _decision("deny", "The answer came too late. Do not retry; report this.")
+            if yes:
                 self.approved = True
                 return _decision("allow", "The human approved this submission.")
             return _decision("deny", "The human did not approve. Do not retry; report this.")

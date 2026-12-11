@@ -12,8 +12,17 @@ from typing import Any
 
 import pytest
 
+from mtd_mcp.approvals import DEFAULT_TTL
 from mtd_mcp.models import CumulativeSummary
-from quarterly_agent.approval import PREPARE, READ_BACK, SUBMIT, ApprovalGate, Target, describe
+from quarterly_agent.approval import (
+    APPROVAL_TIMEOUT_S,
+    PREPARE,
+    READ_BACK,
+    SUBMIT,
+    ApprovalGate,
+    Target,
+    describe,
+)
 from quarterly_agent.categoriser import (
     LABEL_SCHEMA,
     categorise,
@@ -26,6 +35,7 @@ from quarterly_agent.run import (
     load_transactions,
     main,
     run,
+    submit_with_agent,
     verdict,
     year_to_date,
 )
@@ -200,6 +210,34 @@ async def test_submit_needs_the_human(answer: bool, expected: str) -> None:
     assert decision(out) == expected
     assert gate.approved is answer
     assert "£    1,000.00" in asked[0] and "Not tax advice" in asked[0]
+
+
+async def test_a_yes_after_the_hook_timed_out_is_not_an_approval() -> None:
+    # The SDK blocks the call once the hook times out, so a late yes approves nothing.
+    times = iter([0.0, float(APPROVAL_TIMEOUT_S)])
+    gate = ApprovalGate(TARGET, summary(), [], ask=lambda q: True, clock=lambda: next(times))
+    out = await gate(pre(SUBMIT, {"approval_token": "x"}), "t", {"signal": None})
+
+    assert decision(out) == "deny"
+    assert gate.approved is False
+
+
+async def test_the_gate_hook_waits_as_long_as_the_approval_token_lasts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[Any] = []
+
+    async def fake_query(*, prompt: str, options: Any) -> Any:
+        seen.append(options)
+        return
+        yield
+
+    monkeypatch.setattr("quarterly_agent.run.query", fake_query)
+    await submit_with_agent(TARGET, summary(), [], ask=lambda q: True)
+
+    gate_matcher = seen[0].hooks["PreToolUse"][0]
+    assert gate_matcher.timeout == APPROVAL_TIMEOUT_S == DEFAULT_TTL.total_seconds()
+    assert gate_matcher.on_failure == "block"
 
 
 async def test_other_tools_are_denied_and_read_back_allowed() -> None:
