@@ -35,7 +35,7 @@ Field descriptions are quoted from the Self Employment Business API 5.0 spec. Bo
 
 | Field | API description | Typical items (SA103F box) |
 |---|---|---|
-| `costOfGoods` | Cost of goods bought for resale or goods used | Materials, stock, direct costs. **Taxi and minicab fuel goes here, not in travel** (box 17) |
+| `costOfGoods` | Cost of goods bought for resale or goods used | Materials, stock, direct costs, commissions (e.g. a taxi dispatch circuit fee). **Taxi and minicab fuel goes here, not in travel** (box 17) |
 | `paymentsToSubcontractors` | Payments to construction industry subcontractors | Construction subcontractors (box 18) |
 | `wagesAndStaffCosts` | Wages, salaries and other staff costs | Employees, never the owner (box 19) |
 | `carVanTravelExpenses` | Car, van and travel expenses | Fuel (except taxi), insurance, repairs, parking, fares, hotels (box 20) |
