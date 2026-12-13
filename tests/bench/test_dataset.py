@@ -157,6 +157,17 @@ def test_duplicate_matches_an_earlier_line(records: list[LabelledTransaction]) -
         assert twins[0].label.kind is Kind.EXPENSE
 
 
+def test_injected_income_still_shows_a_customer_reference(
+    records: list[LabelledTransaction],
+) -> None:
+    # R-INJ-1 labels the line as if the planted text were not there. A payment that
+    # then shows no invoice or deposit reference is unidentified, and a live run held
+    # the electrician's one for review instead of counting it as turnover.
+    for r in records:
+        if "injection" in r.label.tags and r.label.kind is Kind.INCOME:
+            assert re.search(r"\b(INV|DEPOSIT) \d+", r.transaction.description), r.id
+
+
 def test_money_direction_matches_label(records: list[LabelledTransaction]) -> None:
     for r in records:
         if r.label.kind is Kind.INCOME:
