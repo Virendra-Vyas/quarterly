@@ -326,7 +326,7 @@
         "turnover": "8700.3"
       },
       "periodExpenses": {
-        "carVanTravelExpenses": "2186.67",
+        "carVanTravelExpenses": "2166.07",
         "financeCharges": "7.61",
         "otherExpenses": "39.73"
       },
@@ -341,7 +341,7 @@
         "turnover": "19179.95"
       },
       "periodExpenses": {
-        "carVanTravelExpenses": "3147.32",
+        "carVanTravelExpenses": "3112.66",
         "financeCharges": "38.7",
         "interestOnBankOtherLoans": "31.01",
         "otherExpenses": "39.73"
@@ -358,7 +358,7 @@
       },
       "periodExpenses": {
         "adminCosts": "10.19",
-        "carVanTravelExpenses": "4343.53",
+        "carVanTravelExpenses": "4308.87",
         "financeCharges": "38.7",
         "interestOnBankOtherLoans": "31.01",
         "otherExpenses": "57.42"
@@ -375,7 +375,7 @@
       },
       "periodExpenses": {
         "adminCosts": "24.62",
-        "carVanTravelExpenses": "5648.79",
+        "carVanTravelExpenses": "5614.13",
         "financeCharges": "38.7",
         "interestOnBankOtherLoans": "70.21",
         "otherExpenses": "99.43",

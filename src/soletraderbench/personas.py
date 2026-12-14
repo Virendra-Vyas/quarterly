@@ -508,7 +508,10 @@ COURIER = Persona(
         cost(("CARD PAYMENT GADGETBARN CABLES",), "8", "20", 2,
              E.ADMIN_COSTS, "R-CB-2", "Phone charging cables for work"),
         cost(("CARD PAYMENT RAILWAYS TICKET OFFICE",), "8", "25", 2,
-             E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-1", "Train fare to the depot"),
+             E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-7",
+             "Train fare: could be commuting to the depot (not allowable, BIM37605) "
+             "or a one-off business trip",
+             review=True, tags=("commuting_unclear",)),
         excluded(("VAN FINANCE PAYMENT AUTOLEND {ref}",), "210", "240", 2, "R-MON-3",
                  "Van finance repayment: capital, not an expense", tags=("loan_repayment",)),
         cost(("AUTOLEND INTEREST CHARGE {ref}",), "30", "45", 2,
