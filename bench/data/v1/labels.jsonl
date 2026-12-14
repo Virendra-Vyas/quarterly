@@ -464,7 +464,7 @@
 {"id": "trainer-013", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-DUP-1", "rationale": "Same date, amount, payee and bank reference as an earlier line", "tags": ["duplicate"]}
 {"id": "trainer-014", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-MON-1", "rationale": "Transfer to the owner's own savings account", "tags": ["own_transfer"]}
 {"id": "trainer-015", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-1", "rationale": "Payment from a customer for work done", "tags": []}
-{"id": "trainer-016", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-MON-8", "rationale": "Protein for personal consumption", "tags": ["personal"]}
+{"id": "trainer-016", "kind": "expense", "category": "costOfGoods", "allowable": true, "needs_review": true, "rule": "R-UNK-1", "rationale": "Protein: could be stock sold to clients or the trainer's own food", "tags": ["purpose_unknown"]}
 {"id": "trainer-017", "kind": "expense", "category": "premisesRunningCosts", "allowable": true, "needs_review": false, "rule": "R-CAT-1", "rationale": "Monthly gym floor-space rental (workplace)", "tags": []}
 {"id": "trainer-018", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-1", "rationale": "Payment from a customer for work done", "tags": []}
 {"id": "trainer-019", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-MON-5", "rationale": "Owner putting their own money into the business: not a trading receipt", "tags": ["capital_introduced"]}
