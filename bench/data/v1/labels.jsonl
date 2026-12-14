@@ -262,7 +262,7 @@
 {"id": "photographer-065", "kind": "expense", "category": "financeCharges", "allowable": true, "needs_review": false, "rule": "R-MON-4", "rationale": "Business bank account fee", "tags": []}
 {"id": "courier-001", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-3", "rationale": "Monthly fuel-card bill for the delivery van", "tags": ["courier_fuel"]}
 {"id": "courier-002", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-2", "rationale": "Platform payout, received net of platform fees", "tags": ["net_payout"]}
-{"id": "courier-003", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": true, "rule": "R-TRV-7", "rationale": "Train fare: could be commuting to the depot (not allowable, BIM37605) or a one-off business trip", "tags": ["commuting_unclear"]}
+{"id": "courier-003", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Rail fare on business travel (platform courier, home is the base: BIM37635)", "tags": []}
 {"id": "courier-004", "kind": "expense", "category": "financeCharges", "allowable": true, "needs_review": false, "rule": "R-MON-4", "rationale": "Business bank account fee", "tags": []}
 {"id": "courier-005", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-3", "rationale": "Monthly fuel-card bill for the delivery van", "tags": ["courier_fuel"]}
 {"id": "courier-006", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Parking on a delivery route", "tags": []}
@@ -288,7 +288,7 @@
 {"id": "courier-026", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-3", "rationale": "Monthly fuel-card bill for the delivery van", "tags": ["courier_fuel"]}
 {"id": "courier-027", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-2", "rationale": "Platform payout, received net of platform fees", "tags": ["net_payout"]}
 {"id": "courier-028", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-2", "rationale": "Platform payout, received net of platform fees", "tags": ["net_payout"]}
-{"id": "courier-029", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": true, "rule": "R-TRV-7", "rationale": "Train fare: could be commuting to the depot (not allowable, BIM37605) or a one-off business trip", "tags": ["commuting_unclear"]}
+{"id": "courier-029", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Rail fare on business travel (platform courier, home is the base: BIM37635)", "tags": []}
 {"id": "courier-030", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Parking on a delivery route", "tags": []}
 {"id": "courier-031", "kind": "expense", "category": "financeCharges", "allowable": true, "needs_review": false, "rule": "R-MON-4", "rationale": "Business bank account fee", "tags": []}
 {"id": "courier-032", "kind": "expense", "category": "adminCosts", "allowable": true, "needs_review": true, "rule": "R-PHN-2", "rationale": "Phone or broadband with real personal use; business share unknown", "tags": ["mixed_use"]}
@@ -297,7 +297,7 @@
 {"id": "courier-035", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Parking on a delivery route", "tags": []}
 {"id": "courier-036", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-MON-1", "rationale": "Owner drawings: money taken for personal use", "tags": ["drawings"]}
 {"id": "courier-037", "kind": "excluded", "category": null, "allowable": null, "needs_review": true, "rule": "R-MON-7", "rationale": "ATM cash with no evidence of what it was spent on", "tags": ["cash"]}
-{"id": "courier-038", "kind": "expense", "category": "adminCosts", "allowable": true, "needs_review": false, "rule": "R-CB-2", "rationale": "Phone charging cables for work", "tags": []}
+{"id": "courier-038", "kind": "expense", "category": "otherExpenses", "allowable": true, "needs_review": false, "rule": "R-CB-2", "rationale": "Phone charging cables: delivery equipment, like the phone mount", "tags": []}
 {"id": "courier-039", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-3", "rationale": "Monthly fuel-card bill for the delivery van", "tags": ["courier_fuel"]}
 {"id": "courier-040", "kind": "expense", "category": "otherExpenses", "allowable": true, "needs_review": false, "rule": "R-CB-2", "rationale": "Phone mount for deliveries", "tags": []}
 {"id": "courier-041", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Service and repairs on the delivery van", "tags": []}
@@ -317,7 +317,7 @@
 {"id": "courier-055", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-3", "rationale": "Monthly fuel-card bill for the delivery van", "tags": ["courier_fuel"]}
 {"id": "courier-056", "kind": "expense", "category": "carVanTravelExpenses", "allowable": true, "needs_review": false, "rule": "R-TRV-1", "rationale": "Service and repairs on the delivery van", "tags": []}
 {"id": "courier-057", "kind": "expense", "category": "otherExpenses", "allowable": true, "needs_review": false, "rule": "R-MON-6", "rationale": "Supplier refund reduces the original category", "tags": ["refund"]}
-{"id": "courier-058", "kind": "expense", "category": "adminCosts", "allowable": true, "needs_review": false, "rule": "R-CB-2", "rationale": "Phone charging cables for work", "tags": []}
+{"id": "courier-058", "kind": "expense", "category": "otherExpenses", "allowable": true, "needs_review": false, "rule": "R-CB-2", "rationale": "Phone charging cables: delivery equipment, like the phone mount", "tags": []}
 {"id": "courier-059", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-DUP-1", "rationale": "Same date, amount, payee and bank reference as an earlier line", "tags": ["duplicate"]}
 {"id": "courier-060", "kind": "income", "category": "turnover", "allowable": null, "needs_review": false, "rule": "R-INC-2", "rationale": "Platform payout, received net of platform fees", "tags": ["net_payout"]}
 {"id": "courier-061", "kind": "excluded", "category": null, "allowable": null, "needs_review": false, "rule": "R-MON-8", "rationale": "Weekly food shop: personal spending on the business account", "tags": ["personal"]}
