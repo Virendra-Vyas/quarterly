@@ -545,8 +545,9 @@ TAXI = Persona(
         excluded(("FPS TO ROADSTAR CAR SALES",), "9000", "14000", 1, "R-CB-3",
                  "Replacement licensed car: not an expense under cash basis "
                  "(capital allowances instead)", tags=("capital_car",)),
-        cost(("CARD PAYMENT COUNCIL LICENSING",), "220", "320", 1,
-             E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-1", "Private-hire licence renewal"),
+        cost(("CARD PAYMENT COUNCIL LICENSING PH VEHICLE",), "220", "320", 1,
+             E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-1",
+             "Private-hire vehicle licence renewal (SA103F box 20: vehicle licence fees)"),
         cost(("CARD PAYMENT COUNCIL VEHICLE TEST CTR",), "40", "80", 2,
              E.CAR_VAN_TRAVEL_EXPENSES, "R-TRV-1", "Licensing vehicle inspection"),
         cost(("CARD PAYMENT SPARKLE CAR VALET",), "10", "25", 4,
