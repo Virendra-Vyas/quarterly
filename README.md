@@ -13,7 +13,7 @@ Early build (week 1). Results will appear here only once they are measured.
 | Part | What it is | Status |
 |---|---|---|
 | `mtd_mcp` | Python MCP server for HMRC's MTD Income Tax sandbox APIs | in progress: read tools and the prepare → submit → read-back flow work against the sandbox; fraud prevention headers are built but not yet sent (device collector not written) |
-| agent | Claude Agent SDK agent: categoriser + reviewer sub-agents, human approval gate | not started |
+| `quarterly_agent` | Claude Agent SDK agent: categoriser, totals computed in code, human approval gate | in progress: `quarterly run` takes one synthetic persona and quarter from bank lines to a verified sandbox submission, sent only after a person types an approval code; lines it is unsure about are listed and left out of the totals; no way yet to resolve those lines in the tool, and no separate reviewer agent |
 | `skills/uk-mtd-bookkeeping` | Agent Skill with HMRC category guidance and abstention rules | not started |
 | SoleTraderBench | Synthetic labelled dataset, code graders, pass@k / pass^k harness | dataset v1 (504 synthetic transactions, 8 personas); repeat-run label and totals grading works (`quarterly-eval`); [first results](bench/results/2026-12-15.md), with their limits; pass@k / pass^k not started |
 
