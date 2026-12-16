@@ -121,7 +121,9 @@ def money(value: Decimal) -> str:
 
 
 def summary_view(summary: CumulativeSummary) -> dict[str, Any]:
-    income = summary.period_income.model_dump(by_alias=True, exclude_none=True)
+    income = summary.period_income.model_dump(by_alias=True)
+    # Tax someone else already deducted. It is not income, so it stays out of the total.
+    tax_taken_off = income.pop("taxTakenOffTradingIncome") or Decimal(0)
     expenses = summary.period_expenses.model_dump(by_alias=True)
     not_allowed = summary.period_disallowable_expenses.model_dump(by_alias=True)
     return {
@@ -138,6 +140,7 @@ def summary_view(summary: CumulativeSummary) -> dict[str, Any]:
             if v or not_allowed[f"{k}Disallowable"]
         ],
         "totalIncome": money(sum(income.values(), Decimal(0))),
+        "taxTakenOff": money(tax_taken_off),
         "totalExpenses": money(sum(expenses.values(), Decimal(0))),
         "totalNotAllowable": money(sum(not_allowed.values(), Decimal(0))),
     }

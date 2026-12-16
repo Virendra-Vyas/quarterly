@@ -19,7 +19,7 @@ from quarterly_agent.approval import SUBMIT, ApprovalGate
 from quarterly_agent.evaluate import fingerprint
 from quarterly_agent.run import load_transactions
 from quarterly_ui import runs as ui_runs
-from quarterly_ui.server import Sandbox, SandboxBusiness, create_app
+from quarterly_ui.server import Sandbox, SandboxBusiness, create_app, summary_view
 
 ORIGIN = "http://127.0.0.1:8770"
 BUSINESS = "XAIS12345678901"
@@ -133,6 +133,18 @@ def test_totals_shown_are_the_benchmark_totals(page: TestClient) -> None:
 def test_every_category_has_a_plain_name(page: TestClient) -> None:
     for line in labelled(page, quarter=4)["lines"]:
         assert line["category"] or line["group"] in ("review", "excluded")
+
+
+def test_tax_already_taken_off_is_not_counted_as_income() -> None:
+    held = CumulativeSummary.model_validate(
+        {
+            "periodDates": {"periodStartDate": "2026-04-06", "periodEndDate": "2026-07-05"},
+            "periodIncome": {"turnover": 1000, "other": 50, "taxTakenOffTradingIncome": 100},
+        }
+    )
+    view = summary_view(held)
+    assert view["totalIncome"] == "1050.00" and view["taxTakenOff"] == "100.00"
+    assert [row["name"] for row in view["income"]] == ["Sales", "Other business income"]
 
 
 # --- approval ----------------------------------------------------------------------

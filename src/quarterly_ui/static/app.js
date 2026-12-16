@@ -324,6 +324,7 @@ function comparison(now) {
       h("tbody", {},
         row("Up to", day(now.to), day(s.to)),
         row("Income", pounds(now.totalIncome), pounds(s.totalIncome)),
+        now.taxTakenOff !== "0.00" && row("Tax already taken off", pounds(now.taxTakenOff), pounds(s.taxTakenOff)),
         row("Expenses", pounds(now.totalExpenses), pounds(s.totalExpenses)),
         row("Of which not allowable", pounds(now.totalNotAllowable), pounds(s.totalNotAllowable))))));
 }
