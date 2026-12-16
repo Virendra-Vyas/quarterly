@@ -8,7 +8,7 @@
 
 ## Status
 
-Early build (week 1). Results will appear here only once they are measured.
+Early build, started December 2026. Results appear here only once they are measured.
 
 | Part | What it is | Status |
 |---|---|---|
