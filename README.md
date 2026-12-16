@@ -15,7 +15,7 @@ Early build (week 1). Results will appear here only once they are measured.
 | `mtd_mcp` | Python MCP server for HMRC's MTD Income Tax sandbox APIs | in progress: read tools and the prepare → submit → read-back flow work against the sandbox; fraud prevention headers are built but not yet sent (device collector not written) |
 | agent | Claude Agent SDK agent: categoriser + reviewer sub-agents, human approval gate | not started |
 | `skills/uk-mtd-bookkeeping` | Agent Skill with HMRC category guidance and abstention rules | not started |
-| SoleTraderBench | Synthetic labelled dataset, code graders, pass@k / pass^k harness | dataset v1 (504 synthetic transactions, 8 personas); graders and harness not started |
+| SoleTraderBench | Synthetic labelled dataset, code graders, pass@k / pass^k harness | dataset v1 (504 synthetic transactions, 8 personas); repeat-run label and totals grading works (`quarterly-eval`); [first results](bench/results/2026-12-15.md), with their limits; pass@k / pass^k not started |
 
 ## MCP tools
 

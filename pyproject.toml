@@ -23,6 +23,8 @@ quarterly-auth = "mtd_mcp.auth_cli:main"
 # `uv run soletraderbench-generate`: rebuild the benchmark dataset from the persona specs.
 soletraderbench-generate = "soletraderbench.generate:main"
 quarterly = "quarterly_agent.run:main"
+# `uv run quarterly-eval`: repeat the categoriser and grade it; never contacts HMRC.
+quarterly-eval = "quarterly_agent.evaluate:main"
 
 [build-system]
 requires = ["hatchling"]
