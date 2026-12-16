@@ -14,6 +14,7 @@ Early build, started December 2026. Results appear here only once they are measu
 |---|---|---|
 | `mtd_mcp` | Python MCP server for HMRC's MTD Income Tax sandbox APIs | in progress: read tools and the prepare → submit → read-back flow work against the sandbox; fraud prevention headers are built but not yet sent (device collector not written) |
 | `quarterly_agent` | Claude Agent SDK agent: categoriser, totals computed in code, human approval gate | in progress: `quarterly run` takes one synthetic persona and quarter from bank lines to a verified sandbox submission, sent only after a person types an approval code; lines it is unsure about are listed and left out of the totals; no way yet to resolve those lines in the tool, and no separate reviewer agent |
+| `quarterly_ui` | The same agent and approval gate as a local web page | works for the 8 synthetic personas (`quarterly-ui`); sandbox only |
 | `skills/uk-mtd-bookkeeping` | Agent Skill with HMRC category guidance and abstention rules | not started |
 | SoleTraderBench | Synthetic labelled dataset, code graders, pass@k / pass^k harness | dataset v1 (504 synthetic transactions, 8 personas); repeat-run label and totals grading works (`quarterly-eval`); [first results](bench/results/2026-12-15.md), with their limits; pass@k / pass^k not started |
 
@@ -32,6 +33,19 @@ The agent's categoriser sees each bank line plus a one-line business profile (fo
 SoleTraderBench's 2026-27 data runs ahead of the calendar, so a bench run for a quarter that hasn't ended needs an explicit opt-in: `uv run quarterly run ... --allow-open-period` (which starts the server with `HMRC_ALLOW_OPEN_PERIODS=1`).
 
 The token makes sure what HMRC receives is what was previewed. It does not by itself prove a human approved: that gate belongs to the agent (see `src/mtd_mcp/approvals.py`).
+
+## Web page
+
+```powershell
+uv run quarterly-ui   # opens http://127.0.0.1:8770; Ctrl+C stops it
+```
+
+Four steps: choose a synthetic business and quarter, check how each bank line was sorted, approve, see the result. It runs on your computer only and uses the same code as `quarterly run`:
+
+- Nothing is sent until you type the last 4 characters of the business ID. The same approval gate checks it, once, within 15 minutes; anything else cancels.
+- Before that, it shows what HMRC's sandbox already holds for the business, because an update replaces it.
+- If `runs/` holds `quarterly-eval` answers made with the current data, rules and model, you can open them for free. They can't be submitted.
+- It refuses requests from other websites. It can't tell you apart from another program running on your computer, so the typed code guards against mistakes and the agent acting alone, not against malware.
 
 ## Why
 
